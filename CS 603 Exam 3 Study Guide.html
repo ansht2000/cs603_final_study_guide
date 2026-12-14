@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS 603 Exam 3 Study Guide</title>
+<meta name="claude:search" content="A study guide with worked answers to 24 sample exam questions on P, NP, NP-completeness, polynomial-time reductions, approximation algorithms and randomized approximation. It includes diagrams of the 3-SAT to Independent Set and 3-SAT to Directed Hamiltonian Cycle constructions and full NP-completeness proofs. Readers can hide answers to self-test and tick off questions they know. Similar to lecture notes or a cheat sheet for an algorithms course.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --serif:"Literata",Georgia,"Times New Roman",serif;
+  --sans:"Familjen Grotesk","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --paper:#F1F3F7; --sheet:#FFFFFF; --ink:#1B2232; --ink-soft:#56607A; --rule:#D7DCE6;
+  --pen:#2A49AA; --on-pen:#FFFFFF; --hl:rgba(255,224,58,.6); --hl-solid:#FFE03A; --band-op:.8;
+  --prompt-bg:#E6EAF2; --code-bg:#E9EDF4; --note-bg:#FFF6C7; --note-ink:#3D3410;
+  --node-fill:#FFFFFF; --edge:#56607A; --edge-faint:#AEB6C7;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#11161F; --sheet:#181E2B; --ink:#E3E7EF; --ink-soft:#9AA3B6; --rule:#2A3243;
+    --pen:#93AAFF; --on-pen:#0F1420; --hl:rgba(232,204,58,.32); --hl-solid:#E8CC3A; --band-op:.55;
+    --prompt-bg:#1C2333; --code-bg:#1A2131; --note-bg:#2C2A18; --note-ink:#F1E7B4;
+    --node-fill:#181E2B; --edge:#A9B2C5; --edge-faint:#46506A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11161F; --sheet:#181E2B; --ink:#E3E7EF; --ink-soft:#9AA3B6; --rule:#2A3243;
+  --pen:#93AAFF; --on-pen:#0F1420; --hl:rgba(232,204,58,.32); --hl-solid:#E8CC3A; --band-op:.55;
+  --prompt-bg:#1C2333; --code-bg:#1A2131; --note-bg:#2C2A18; --note-ink:#F1E7B4;
+  --node-fill:#181E2B; --edge:#A9B2C5; --edge-faint:#46506A;
+  color-scheme:dark;
+}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 76px);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:1.0625rem;line-height:1.72;font-optical-sizing:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+a{color:var(--pen)}
+:focus-visible{outline:2.5px solid var(--pen);outline-offset:2px;border-radius:4px}
+var{font-style:italic}
+sub{font-size:.7em;line-height:0}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar-inner{max-width:1180px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:16px;font-family:var(--sans)}
+.bar-title{font-weight:700;color:var(--ink);text-decoration:none;margin-right:auto;font-size:1.02rem}
+.progress{color:var(--ink-soft);font-size:.9rem;white-space:nowrap}
+.toggle{font:inherit;font-weight:600;font-size:.9rem;padding:7px 15px;border-radius:999px;border:1.5px solid var(--pen);background:transparent;color:var(--pen);cursor:pointer;white-space:nowrap}
+.toggle[aria-pressed="true"]{background:var(--pen);color:var(--on-pen)}
+@media (max-width:560px){.progress{display:none}}
+
+/* hero */
+.hero{max-width:1180px;margin:0 auto;padding:56px 24px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:end}
+.hero h1{font-family:var(--sans);font-weight:700;font-size:clamp(2.3rem,5vw,3.7rem);line-height:1.02;letter-spacing:-.025em;margin:0 0 18px}
+.lede{font-size:1.18rem;color:var(--ink-soft);max-width:38ch;margin:0 0 12px;line-height:1.55}
+.how{font-size:.98rem;color:var(--ink-soft);max-width:44ch;margin:0}
+.formula{margin:0;padding:26px 26px 22px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
+.f-grid{display:grid;grid-template-columns:auto auto auto;justify-content:start;column-gap:18px;row-gap:6px;align-items:baseline}
+.f-term{font-family:var(--sans);font-weight:700;font-size:clamp(2.2rem,5.4vw,3.8rem);line-height:1;letter-spacing:-.02em}
+.f-op{font-family:var(--serif);font-size:clamp(2rem,4.8vw,3.3rem);color:var(--pen);line-height:1}
+.f-op sub{font-size:.42em;font-family:var(--sans);font-weight:700}
+.f-cap{font-family:var(--sans);font-size:.84rem;color:var(--ink-soft);line-height:1.3;max-width:15ch}
+.formula figcaption{margin-top:18px;font-size:.95rem;line-height:1.55;border-top:1px solid var(--rule);padding-top:14px}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:36px}}
+
+/* layout */
+.layout{max-width:1180px;margin:0 auto;padding:0 24px 96px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);align-self:start;max-height:calc(100vh - 100px);overflow:auto;font-family:var(--sans);font-size:.88rem;padding:8px 4px 24px 0}
+.toc h2{font-size:.95rem;margin:0 0 8px}
+.toc-group{margin:0 0 14px}
+.toc-group h3{font-size:.8rem;font-weight:600;color:var(--ink-soft);margin:0 0 4px}
+.toc a{display:flex;gap:8px;padding:3px 6px;margin-left:-6px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.3}
+.toc a:hover{background:var(--prompt-bg)}
+.toc .n{color:var(--pen);font-weight:700;min-width:1.5em;font-variant-numeric:tabular-nums}
+.toc a.done .lbl{color:var(--ink-soft)}
+.toc a.done .n::after{content:"✓";margin-left:2px;font-size:.8em}
+main{min-width:0;max-width:46rem}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:8px}
+  .toc{position:static;max-height:none;overflow:visible;padding:0 0 8px}
+  .toc-groups{display:flex;flex-wrap:wrap;gap:6px}
+  .toc-group{display:contents}
+  .toc-group h3,.toc .lbl{display:none}
+  .toc a{margin:0;padding:6px 0;width:2.6em;justify-content:center;border:1px solid var(--rule);background:var(--sheet)}
+  .toc .n{min-width:0}
+  .toc a.done{background:var(--hl-solid);border-color:var(--hl-solid)}
+  .toc a.done .n{color:#1B2232}
+  .toc a.done .n::after{content:none}
+}
+
+/* parts and questions */
+.ref{margin-top:8px;padding:26px 26px 18px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
+.ref h2{font-family:var(--sans);font-size:1.45rem;margin:0 0 14px;letter-spacing:-.01em}
+.ref h3{font-family:var(--sans);font-size:1.02rem;margin:22px 0 8px}
+.ref dl{margin:0}
+.ref dt{font-family:var(--sans);font-weight:600;margin-top:10px}
+.ref dd{margin:2px 0 0;font-size:.98rem}
+.part{margin-top:64px}
+.part>h2{font-family:var(--sans);font-size:1.75rem;letter-spacing:-.015em;margin:0 0 6px;line-height:1.2}
+.part-intro{color:var(--ink-soft);margin:0 0 10px;font-size:1rem}
+.q{padding:30px 0 30px;border-top:1px solid var(--rule)}
+.q-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px;align-items:baseline}
+.q-num{font-family:var(--sans);font-weight:700;font-size:2.3rem;line-height:1;color:var(--pen);min-width:1.4em;font-variant-numeric:tabular-nums}
+.q-title{font-family:var(--sans);font-size:1.28rem;font-weight:600;margin:0;line-height:1.3}
+.got{font-family:var(--sans);font-size:.85rem;color:var(--ink-soft);display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.got input{width:17px;height:17px;accent-color:var(--pen);margin:0}
+.prompt{margin:16px 0 18px;padding:14px 18px;background:var(--prompt-bg);border-radius:10px;font-size:.97rem;line-height:1.62}
+.prompt p{margin:0 0 .55em}.prompt p:last-child{margin-bottom:0}
+.reveal{display:none;font-family:var(--sans);font-weight:600;font-size:.92rem;padding:8px 16px;border-radius:999px;border:1.5px solid var(--pen);background:transparent;color:var(--pen);cursor:pointer}
+body.selftest .reveal{display:inline-block}
+body.selftest .q:not(.open) .answer{display:none}
+body.selftest .q.open .reveal{margin-bottom:14px}
+.answer p{margin:0 0 .95em}
+.answer h4{font-family:var(--sans);font-size:1.04rem;font-weight:600;margin:24px 0 6px}
+.run{font-family:var(--sans);font-weight:600}
+mark.hl{background:linear-gradient(transparent 50%,var(--hl) 50%,var(--hl) 94%,transparent 94%);color:inherit;padding:0 .08em}
+.formal{border-left:3px solid var(--pen);padding:2px 0 2px 18px;margin:16px 0 18px}
+.formal p{margin:0 0 .6em}.formal p:last-child{margin:0}
+.note{background:var(--note-bg);color:var(--note-ink);border-radius:10px;padding:13px 17px;margin:18px 0;font-size:.96rem;line-height:1.6}
+.note p{margin:0 0 .6em}.note p:last-child{margin:0}
+pre.algo{font-family:var(--mono);font-size:.84rem;line-height:1.6;background:var(--code-bg);padding:14px 18px;border-radius:9px;overflow-x:auto;margin:14px 0 18px}
+ol.steps{padding-left:1.4em;margin:10px 0 16px}
+ol.steps li{margin:0 0 .7em;padding-left:.2em}
+ol.steps li::marker{font-family:var(--sans);font-weight:700;color:var(--pen)}
+.display{text-align:center;margin:14px 0 16px;font-size:1.05rem}
+.table-wrap{overflow-x:auto;margin:6px 0 4px}
+table{border-collapse:collapse;width:100%;font-size:.93rem;line-height:1.45}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--sans);font-weight:600;font-size:.86rem;color:var(--ink-soft)}
+figure.diagram{margin:22px 0}
+.svg-wrap{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:10px}
+.svg-wrap svg{display:block;width:100%;height:auto}
+.svg-wrap svg.wide{min-width:620px}
+.svg-wrap svg.mid{min-width:560px}
+figure.diagram figcaption{font-size:.9rem;color:var(--ink-soft);margin-top:9px;line-height:1.55}
+footer.end{margin-top:64px;padding-top:20px;border-top:1px solid var(--rule);font-size:.92rem;color:var(--ink-soft)}
+
+/* svg pieces */
+.g-node{fill:var(--node-fill);stroke:var(--ink);stroke-width:1.5}
+.g-node.sel{fill:var(--hl-solid)}
+.g-lab{fill:var(--ink);font-family:var(--serif);font-style:italic;font-size:15px;text-anchor:middle;dominant-baseline:central}
+.g-lab.on-hl{fill:#1B2232}
+.g-tri{stroke:var(--ink);stroke-width:1.6}
+.g-conf{stroke:var(--pen);stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.g-cap{fill:var(--ink-soft);font-family:var(--sans);font-size:13px;text-anchor:middle}
+.h-slot{fill:var(--prompt-bg)}
+.h-band{fill:none;stroke:var(--hl-solid);stroke-opacity:var(--band-op);stroke-width:10;stroke-linejoin:round;stroke-linecap:round}
+.h-edge{stroke:var(--edge);stroke-width:1.3;fill:none}
+.h-faint{stroke:var(--edge-faint);stroke-width:1.1;stroke-dasharray:4 4;fill:none}
+.h-clause{stroke:var(--pen);stroke-width:1.5;fill:none}
+.h-node{fill:var(--node-fill);stroke:var(--ink);stroke-width:1.3}
+.h-node.c{stroke:var(--pen);stroke-width:2}
+.h-num{fill:var(--ink-soft);font-family:var(--sans);font-size:10px;text-anchor:middle;dominant-baseline:central}
+.h-lab{fill:var(--ink);font-family:var(--serif);font-style:italic;font-size:14px;text-anchor:middle;dominant-baseline:central}
+.h-row{fill:var(--ink);font-family:var(--serif);font-style:italic;font-size:15px;text-anchor:end;dominant-baseline:central}
+.h-cap{fill:var(--ink-soft);font-family:var(--sans);font-size:11.5px;text-anchor:middle}
+.m-edge{fill:var(--edge)}.m-faint{fill:var(--edge-faint)}.m-clause{fill:var(--pen)}
+
+@media print{
+  .bar,.toc,.reveal,.got,.how{display:none!important}
+  body.selftest .q .answer{display:block!important}
+  .layout{display:block}
+  .q{break-inside:auto}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-inner">
+    <a class="bar-title" href="#top">CS 603 Exam 3</a>
+    <span class="progress" id="progress"></span>
+    <button class="toggle" id="selftest" type="button" aria-pressed="false">Self-test mode</button>
+  </div>
+</div>
+
+<header class="hero" id="top">
+  <div>
+    <h1>Exam 3 study guide</h1>
+    <p class="lede">Worked answers to all 24 sample questions: P and NP, reductions, NP-completeness proofs, and approximation algorithms.</p>
+    <p class="how">Self-test mode hides every answer so you can try each question first, then reveal it. Tick “Got it” as you learn each one; your ticks stay in this browser.</p>
+  </div>
+  <figure class="formula" aria-label="Known problem reduces to new problem">
+    <div class="f-grid">
+      <span class="f-term">Known</span><span class="f-op">≤<sub>P</sub></span><span class="f-term">New</span>
+      <span class="f-cap">already proven NP-complete</span><span></span><span class="f-cap">the problem you’re proving NP-complete</span>
+    </div>
+    <figcaption>The one thing never to get backwards. To show a new problem is hard, reduce a known hard problem <em>to</em> it. Showing New ≤<sub>P</sub> Known proves nothing about how hard New is.</figcaption>
+  </figure>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Questions">
+  <h2>Questions</h2>
+  <div class="toc-groups">
+    <div class="toc-group"><h3>Homework</h3>
+      <a href="#q1"><span class="n">1</span><span class="lbl">Homework 10–12</span></a>
+    </div>
+    <div class="toc-group"><h3>Definitions</h3>
+      <a href="#q2"><span class="n">2</span><span class="lbl">Being in P</span></a>
+      <a href="#q3"><span class="n">3</span><span class="lbl">Being in NP</span></a>
+      <a href="#q4"><span class="n">4</span><span class="lbl">NP-complete</span></a>
+      <a href="#q5"><span class="n">5</span><span class="lbl">Polynomial reductions</span></a>
+      <a href="#q6"><span class="n">6</span><span class="lbl">Steps of an NP-completeness proof</span></a>
+    </div>
+    <div class="toc-group"><h3>Reductions from class</h3>
+      <a href="#q7"><span class="n">7</span><span class="lbl">Interval Sched. ≤<sub>P</sub> Ham. Cycle</span></a>
+      <a href="#q8"><span class="n">8</span><span class="lbl">Ham. Cycle ≤<sub>P</sub> Interval Sched.</span></a>
+      <a href="#q9"><span class="n">9</span><span class="lbl">3-SAT ≤<sub>P</sub> Independent Set</span></a>
+      <a href="#q10"><span class="n">10</span><span class="lbl">3-SAT ≤<sub>P</sub> Directed Ham. Cycle</span></a>
+      <a href="#q11"><span class="n">11</span><span class="lbl">Subset Sum ≤<sub>P</sub> Scheduling</span></a>
+      <a href="#q12"><span class="n">12</span><span class="lbl">3-D Matching ≤<sub>P</sub> Subset Sum</span></a>
+      <a href="#q13"><span class="n">13</span><span class="lbl">Maximum independent set from the yes/no version</span></a>
+    </div>
+    <div class="toc-group"><h3>New NP-completeness proofs</h3>
+      <a href="#q14"><span class="n">14</span><span class="lbl">Hitting Set</span></a>
+      <a href="#q15"><span class="n">15</span><span class="lbl"><var>k</var>-Coloring</span></a>
+      <a href="#q16"><span class="n">16</span><span class="lbl">4-D Matching</span></a>
+      <a href="#q17"><span class="n">17</span><span class="lbl">Small-Diameter Clustering</span></a>
+      <a href="#q18"><span class="n">18</span><span class="lbl">Scheduling with a blackout</span></a>
+    </div>
+    <div class="toc-group"><h3>Approximation</h3>
+      <a href="#q19"><span class="n">19</span><span class="lbl">Vertex cover: the algorithm</span></a>
+      <a href="#q20"><span class="n">20</span><span class="lbl">Vertex cover: the factor of 2</span></a>
+      <a href="#q21"><span class="n">21</span><span class="lbl">Speeder trucks</span></a>
+    </div>
+    <div class="toc-group"><h3>Randomized approximation</h3>
+      <a href="#q22"><span class="n">22</span><span class="lbl">Max 3-SAT: the 7/8 algorithm</span></a>
+      <a href="#q23"><span class="n">23</span><span class="lbl">Max 3-SAT: running time</span></a>
+      <a href="#q24"><span class="n">24</span><span class="lbl">Max 3-coloring of edges</span></a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<section class="ref" id="ref" aria-labelledby="ref-h">
+  <h2 id="ref-h">Quick reference</h2>
+  <dl>
+    <dt>In P</dt>
+    <dd>Some algorithm answers <var>X</var> correctly on every input in time polynomial in the input’s size (in bits).</dd>
+    <dt>In NP</dt>
+    <dd>Some polynomial-time certifier <var>B</var>(<var>s</var>, <var>t</var>) and polynomial <var>p</var> exist so that <var>s</var> is a yes-instance exactly when some certificate <var>t</var> with |<var>t</var>| ≤ <var>p</var>(|<var>s</var>|) makes <var>B</var> say yes.</dd>
+    <dt>NP-complete</dt>
+    <dd><var>X</var> is in NP, and every problem in NP reduces to <var>X</var>. In practice: one known NP-complete problem reduces to <var>X</var>.</dd>
+    <dt><var>X</var> ≤<sub>P</sub> <var>Y</var></dt>
+    <dd><var>X</var> can be solved with polynomially many steps plus polynomially many calls to a black box for <var>Y</var>. Usually: a polynomial-time transformation <var>f</var> with <var>x</var> a yes-instance ⇔ <var>f</var>(<var>x</var>) a yes-instance.</dd>
+  </dl>
+  <h3>NP-complete problems you can reduce from</h3>
+  <p style="margin:0;font-size:.98rem">Circuit Satisfiability, SAT, 3-SAT, Independent Set, Vertex Cover, Set Cover, Set Packing, 3-Dimensional Matching, Hamiltonian Cycle (directed and undirected), Hamiltonian Path, Traveling Salesman, 3-Coloring, Subset Sum, and Scheduling with Release Times and Deadlines. Use whichever ones your lecture actually covered.</p>
+  <h3>Which problem to reduce from in Questions 14–18</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>New problem</th><th>Reduce from</th><th>Key idea</th></tr></thead>
+    <tbody>
+      <tr><td>Hitting Set</td><td>Vertex Cover</td><td>Each edge {<var>u</var>, <var>v</var>} becomes a set to hit</td></tr>
+      <tr><td><var>k</var>-Coloring</td><td>3-Coloring</td><td>Add <var>k</var> − 3 new vertices, joined to each other and to everything</td></tr>
+      <tr><td>4-D Matching</td><td>3-D Matching</td><td>Add a new set <var>W</var>; pair every <var>w</var> with every triple</td></tr>
+      <tr><td>Small-Diameter Clustering</td><td>3-Coloring</td><td>Distance 2 across an edge, 1 otherwise; <var>B</var> = 1, <var>k</var> = 3</td></tr>
+      <tr><td>Blackout Scheduling</td><td>Scheduling with Release Times and Deadlines</td><td>Put the blackout after every deadline</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ PART: HOMEWORK ============ -->
+<section class="part" aria-labelledby="p-hw">
+<h2 id="p-hw">Homework problems</h2>
+
+<article class="q" id="q1">
+  <div class="q-head"><span class="q-num">1</span><h3 class="q-title">Homework 10–12 problems</h3><span></span></div>
+  <div class="prompt"><p>Any of the homework problems from homeworks 10–12 (although you will not write Java code for the exam). Be sure to read the rubrics for those homeworks to help you remember all that I expect to see in an answer.</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p>The homework sheets weren’t part of this sample exam, so they aren’t worked here. Share homeworks 10–12 and their rubrics and they can be added to this guide.</p>
+    <p>In the meantime, the NP-completeness proofs in Questions 14–18 all follow the same complete structure (in NP, known problem, construction, polynomial time, both directions of the equivalence, conclusion), which is what a rubric for that kind of problem will check.</p>
+  </div>
+</article>
+</section>
+
+<!-- ============ PART: DEFINITIONS ============ -->
+<section class="part" aria-labelledby="p-def">
+<h2 id="p-def">Definitions</h2>
+<p class="part-intro">These are “give all needed details” questions. The details are the point: each answer below lists exactly what a full-credit definition has to mention.</p>
+
+<article class="q" id="q2">
+  <div class="q-head"><span class="q-num">2</span><h3 class="q-title">What it means for <var>X</var> to be in P</h3><label class="got"><input type="checkbox" data-got="2"> Got it</label></div>
+  <div class="prompt"><p>Explain what it means for a problem <var>X</var> to be in P. Please give all needed details.</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p>P is a class of <mark class="hl">decision problems</mark>: every input <var>s</var> (an <em>instance</em>) has a yes-or-no answer. We identify a problem <var>X</var> with its set of yes-instances, so <var>s</var> ∈ <var>X</var> means “the answer on <var>s</var> is yes.”</p>
+    <div class="formal"><p><var>X</var> is in P if there is an algorithm <var>A</var> and a polynomial <var>p</var>(·) such that for <em>every</em> instance <var>s</var>, <var>A</var>(<var>s</var>) halts within <var>p</var>(|<var>s</var>|) steps and outputs yes exactly when <var>s</var> ∈ <var>X</var>.</p></div>
+    <p><span class="run">Correct on every input.</span> <var>A</var> must give the right answer on all instances, not most of them, and must always halt.</p>
+    <p><span class="run">Worst-case time as a function of input size.</span> |<var>s</var>| is the number of bits needed to write <var>s</var> down. “Polynomial” means the running time is O(|<var>s</var>|<sup><var>c</var></sup>) for some constant <var>c</var> that doesn’t depend on <var>s</var>.</p>
+    <p><span class="run">Size means bits, not magnitudes.</span> A number <var>W</var> takes about log<sub>2</sub> <var>W</var> bits to write, so an O(<var>nW</var>) algorithm (like the dynamic program for Subset Sum) is <em>not</em> polynomial. It is pseudo-polynomial: exponential in the length of <var>W</var>.</p>
+    <p><span class="run">Example.</span> Interval Scheduling is in P. The greedy algorithm (repeatedly take the compatible task that finishes earliest) runs in O(<var>n</var> log <var>n</var>) time, and we answer yes exactly when it picks at least <var>k</var> tasks.</p>
+  </div>
+</article>
+
+<article class="q" id="q3">
+  <div class="q-head"><span class="q-num">3</span><h3 class="q-title">What it means for <var>X</var> to be in NP</h3><label class="got"><input type="checkbox" data-got="3"> Got it</label></div>
+  <div class="prompt"><p>Explain what it means for a problem <var>X</var> to be in NP. Please give all needed details.</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p>NP is defined using an <mark class="hl">efficient certifier</mark>: an algorithm that checks a proposed proof of a yes answer rather than finding one.</p>
+    <div class="formal"><p><var>X</var> is in NP if there is a polynomial-time algorithm <var>B</var>(<var>s</var>, <var>t</var>) with two inputs and a polynomial <var>p</var>(·) such that for every instance <var>s</var>:</p>
+    <p class="display"><var>s</var> ∈ <var>X</var> &nbsp;⇔&nbsp; there exists <var>t</var> with |<var>t</var>| ≤ <var>p</var>(|<var>s</var>|) and <var>B</var>(<var>s</var>, <var>t</var>) = yes.</p></div>
+    <p><span class="run">The certificate <var>t</var>.</span> <var>t</var> is the short “proof” of a yes answer (for Independent Set, the set of vertices itself). Its length must be bounded by a polynomial in |<var>s</var>|.</p>
+    <p><span class="run"><var>B</var> runs in polynomial time.</span> Polynomial in |<var>s</var>| (and since |<var>t</var>| ≤ <var>p</var>(|<var>s</var>|), polynomial in both inputs comes to the same thing).</p>
+    <p><span class="run">Both directions of the “if and only if.”</span> Every yes-instance has at least one certificate <var>B</var> accepts, and no no-instance has <em>any</em> certificate <var>B</var> accepts, so <var>B</var> can’t be fooled.</p>
+    <p><span class="run"><var>B</var> only checks.</span> It doesn’t have to find <var>t</var>, and nothing is promised about short proofs of no answers.</p>
+    <p><span class="run">P ⊆ NP.</span> If <var>A</var> solves <var>X</var> in polynomial time, let <var>B</var>(<var>s</var>, <var>t</var>) = <var>A</var>(<var>s</var>) and ignore <var>t</var>.</p>
+    <p><span class="run">Example.</span> Independent Set (“is there an independent set of size at least <var>k</var>?”) is in NP. The certificate is a set <var>S</var> of vertices; <var>B</var> checks that |<var>S</var>| ≥ <var>k</var> and that no edge joins two vertices of <var>S</var>, in O(<var>n</var><sup>2</sup>) time.</p>
+    <div class="note"><p>NP stands for “nondeterministic polynomial time,” not “not polynomial.” Every problem in P is also in NP.</p></div>
+  </div>
+</article>
+
+<article class="q" id="q4">
+  <div class="q-head"><span class="q-num">4</span><h3 class="q-title">What it means for <var>X</var> to be NP-complete</h3><label class="got"><input type="checkbox" data-got="4"> Got it</label></div>
+  <div class="prompt"><p>Explain what it means for a problem <var>X</var> to be NP-Complete. Please give all needed details.</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <div class="formal"><p><var>X</var> is NP-complete if both of these hold:</p>
+    <p>(1) <var>X</var> ∈ NP, and</p>
+    <p>(2) for every problem <var>Y</var> ∈ NP, <var>Y</var> ≤<sub>P</sub> <var>X</var>.</p></div>
+    <p>A problem satisfying (2) alone is called <mark class="hl">NP-hard</mark>; NP-complete means NP-hard <em>and</em> in NP. (Define “in NP” and “≤<sub>P</sub>” as in Questions 3 and 5 if the exam asks for all details.)</p>
+    <p><span class="run">How (2) is proved in practice.</span> Rather than reducing every NP problem to <var>X</var>, show <var>Z</var> ≤<sub>P</sub> <var>X</var> for a single problem <var>Z</var> already known to be NP-complete. Because ≤<sub>P</sub> is transitive, every <var>Y</var> ∈ NP then satisfies <var>Y</var> ≤<sub>P</sub> <var>Z</var> ≤<sub>P</sub> <var>X</var>. The very first NP-complete problem (Circuit Satisfiability) had to be proved directly from the definition; that’s the Cook–Levin theorem.</p>
+    <p><span class="run">Why it matters.</span> If <var>X</var> is NP-complete, then <var>X</var> ∈ P if and only if P = NP. If <var>X</var> had a polynomial-time algorithm, every NP problem would too (reduce it to <var>X</var>, then solve <var>X</var>). Conversely, if P = NP, then <var>X</var> ∈ NP = P. NP-complete problems are the hardest problems in NP.</p>
+  </div>
+</article>
+
+<article class="q" id="q5">
+  <div class="q-head"><span class="q-num">5</span><h3 class="q-title">What <var>X</var> ≤<sub>P</sub> <var>Y</var> means</h3><label class="got"><input type="checkbox" data-got="5"> Got it</label></div>
+  <div class="prompt"><p>Explain what it means for a problem <var>X</var> to be “polynomial time reducible” to a problem <var>Y</var>. That is, fully explain what <var>X</var> ≤<sub>P</sub> <var>Y</var> means.</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <div class="formal"><p><var>X</var> ≤<sub>P</sub> <var>Y</var> means every instance of <var>X</var> can be solved using a polynomial number of standard computational steps, plus a polynomial number of calls to a <mark class="hl">black box that solves <var>Y</var></mark>.</p></div>
+    <p>Each call hands the black box an instance of <var>Y</var>, and it returns the correct yes/no answer in a single step. Any instance we hand it was built in polynomial time, so it has polynomial size.</p>
+    <p><span class="run">The form our constructions take.</span> Almost every reduction in this course uses one call, at the end: a polynomial-time transformation <var>f</var> that turns <em>any</em> instance <var>x</var> of <var>X</var> into an instance <var>f</var>(<var>x</var>) of <var>Y</var> with the same answer:</p>
+    <p class="display"><var>x</var> is a yes-instance of <var>X</var> &nbsp;⇔&nbsp; <var>f</var>(<var>x</var>) is a yes-instance of <var>Y</var>.</p>
+    <p>To solve <var>X</var>: compute <var>f</var>(<var>x</var>), ask the black box about it, and return its answer.</p>
+    <p><span class="run">What it says.</span> <var>X</var> is no harder than <var>Y</var> (up to polynomial factors). If <var>Y</var> can be solved in polynomial time, so can <var>X</var>. Equivalently, if <var>X</var> can’t be solved in polynomial time, neither can <var>Y</var>.</p>
+    <p><span class="run">What has to be true of <var>f</var>.</span> It must work for every instance of <var>X</var>, not just an example. It must run in polynomial time. The equivalence must hold in both directions. It does <em>not</em> need to produce every possible instance of <var>Y</var>.</p>
+    <p><span class="run">Transitivity.</span> If <var>X</var> ≤<sub>P</sub> <var>Y</var> and <var>Y</var> ≤<sub>P</sub> <var>Z</var>, then <var>X</var> ≤<sub>P</sub> <var>Z</var>: chain the two transformations, and a polynomial of a polynomial is still a polynomial.</p>
+  </div>
+</article>
+
+<article class="q" id="q6">
+  <div class="q-head"><span class="q-num">6</span><h3 class="q-title">The steps of an NP-completeness proof</h3><label class="got"><input type="checkbox" data-got="6"> Got it</label></div>
+  <div class="prompt"><p>Your friend in this class knows that they need to prove that problem <var>X</var> is NP-Complete. Explain to them all of the steps that they would need to take in order to show that <var>X</var> is NP-Complete.</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <ol class="steps">
+      <li><span class="run">Show <var>X</var> ∈ NP.</span> Say what the certificate is, why its size is polynomial, what the certifier checks, why the certifier runs in polynomial time, and why yes-instances (and only yes-instances) have an accepted certificate.</li>
+      <li><span class="run">Pick a known NP-complete problem <var>Y</var>.</span> Choose one that resembles <var>X</var>: graph problems often come from Independent Set, Vertex Cover, or 3-Coloring; covering problems from Vertex Cover or Set Cover; number problems from Subset Sum.</li>
+      <li><span class="run">Give a construction showing <var>Y</var> ≤<sub>P</sub> <var>X</var>.</span> Take an <em>arbitrary</em> instance <var>y</var> of <var>Y</var> and describe exactly how to build an instance <var>f</var>(<var>y</var>) of <var>X</var>. The known problem goes on the left.</li>
+      <li><span class="run">Show the construction runs in polynomial time.</span> Count what gets built (nodes, edges, numbers and their bit-lengths) and show it is polynomial in the size of <var>y</var>.</li>
+      <li><span class="run">Prove: if <var>y</var> is a yes-instance of <var>Y</var>, then <var>f</var>(<var>y</var>) is a yes-instance of <var>X</var>.</span> Usually: take a solution for <var>y</var> and turn it into a solution for <var>f</var>(<var>y</var>).</li>
+      <li><span class="run">Prove: if <var>f</var>(<var>y</var>) is a yes-instance of <var>X</var>, then <var>y</var> is a yes-instance of <var>Y</var>.</span> Take <em>any</em> solution for <var>f</var>(<var>y</var>) and extract a solution for <var>y</var>. (Or prove the contrapositive: no for <var>y</var> implies no for <var>f</var>(<var>y</var>).)</li>
+      <li><span class="run">Conclude.</span> <var>X</var> ∈ NP, and <var>Y</var> ≤<sub>P</sub> <var>X</var> with <var>Y</var> NP-complete, so by transitivity every NP problem reduces to <var>X</var>. Therefore <var>X</var> is NP-complete.</li>
+    </ol>
+    <div class="note"><p><span class="run">Common ways to lose points:</span> reducing in the wrong direction (<var>X</var> ≤<sub>P</sub> <var>Y</var> says nothing about how hard <var>X</var> is); proving only one direction of the equivalence (step 6 is the one people skip); using a specific example instead of an arbitrary instance; and forgetting step 1 entirely.</p></div>
+  </div>
+</article>
+</section>
+
+<!-- ============ PART: REDUCTIONS FROM CLASS ============ -->
+<section class="part" aria-labelledby="p-red">
+<h2 id="p-red">Reductions from class</h2>
+<p class="part-intro">For Questions 9 and 10 the exam will give a specific formula. Each answer below gives the general recipe, then works one example all the way through.</p>
+
+<article class="q" id="q7">
+  <div class="q-head"><span class="q-num">7</span><h3 class="q-title">Interval Scheduling ≤<sub>P</sub> Hamiltonian Cycle?</h3><label class="got"><input type="checkbox" data-got="7"> Got it</label></div>
+  <div class="prompt">
+    <p>Interval Scheduling: <var>n</var> tasks, task <var>i</var> has start time <var>s</var>(<var>i</var>) and finish time <var>f</var>(<var>i</var>). Given an integer <var>k</var>, is there a set of at least <var>k</var> tasks with non-overlapping times? (We gave a greedy algorithm to solve this problem.)</p>
+    <p>Which is true? (a) Interval Scheduling ≤<sub>P</sub> Hamiltonian Cycle. (b) We don’t know whether Interval Scheduling ≤<sub>P</sub> Hamiltonian Cycle, because if we knew it were true we would know P = NP (and if we knew it were false, we would know P ≠ NP).</p>
+  </div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">(a) is true.</span> Interval Scheduling is in P, because the greedy algorithm solves it in polynomial time. Since P ⊆ NP and Hamiltonian Cycle is NP-complete, <em>every</em> problem in NP reduces to Hamiltonian Cycle, Interval Scheduling included.</p>
+    <p>You can also see it directly. The reduction is allowed polynomial time, so it can simply solve the Interval Scheduling instance itself with the greedy algorithm, then output a fixed Hamiltonian Cycle instance with the same answer: a triangle (which has a Hamiltonian cycle) if the answer was yes, or a graph of two vertices joined by one edge (which doesn’t) if the answer was no. That runs in polynomial time and preserves the answer.</p>
+    <p>None of this depends on whether P = NP, so (b) is wrong.</p>
+  </div>
+</article>
+
+<article class="q" id="q8">
+  <div class="q-head"><span class="q-num">8</span><h3 class="q-title">Hamiltonian Cycle ≤<sub>P</sub> Interval Scheduling?</h3><label class="got"><input type="checkbox" data-got="8"> Got it</label></div>
+  <div class="prompt">
+    <p>Same Interval Scheduling problem as Question 7. Which is true? (a) Hamiltonian Cycle ≤<sub>P</sub> Interval Scheduling. (b) We don’t know whether Hamiltonian Cycle ≤<sub>P</sub> Interval Scheduling, because if we knew it were true we would know P = NP (and if we knew it were false, we would know P ≠ NP).</p>
+  </div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">(b) is true.</span></p>
+    <p><span class="run">If we knew it were true:</span> Interval Scheduling is in P, so Hamiltonian Cycle would be in P too (run the reduction, then the greedy algorithm). Hamiltonian Cycle is NP-complete, so every NP problem would be in P, meaning P = NP.</p>
+    <p><span class="run">If we knew it were false:</span> then P ≠ NP. Suppose instead P = NP. Then Hamiltonian Cycle would be in P, and the trick from Question 7 would give a reduction: solve the Hamiltonian Cycle instance in polynomial time, then output a fixed Interval Scheduling instance with the same answer (one task with <var>k</var> = 1 for yes; one task with <var>k</var> = 2 for no). That would make the reduction true, contradicting what we “knew.”</p>
+    <p>So proving or disproving this reduction would settle P versus NP, which is open.</p>
+  </div>
+</article>
+
+<article class="q" id="q9">
+  <div class="q-head"><span class="q-num">9</span><h3 class="q-title">3-SAT ≤<sub>P</sub> Independent Set, on an example</h3><label class="got"><input type="checkbox" data-got="9"> Got it</label></div>
+  <div class="prompt">
+    <p>In class, we showed that 3-SAT ≤<sub>P</sub> Independent Set: given any instance of 3-SAT, we showed how to produce an instance of Independent Set whose answer is equivalent. [On the exam, a specific instance of 3-SAT will be given.]</p>
+    <p>Give the instance of Independent Set that results from the construction described in class. Explain why this instance of Independent Set is equivalent to the instance of 3-SAT.</p>
+  </div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <h4>The construction</h4>
+    <p>Start with a formula with <var>k</var> clauses <var>C</var><sub>1</sub>, …, <var>C</var><sub><var>k</var></sub>, each containing three literals.</p>
+    <p><span class="run">Triangles.</span> For each clause, create three nodes, one labeled by each of its literals, and join them in a triangle.</p>
+    <p><span class="run">Conflict edges.</span> Join every node labeled <var>x</var><sub><var>j</var></sub> to every node labeled ¬<var>x</var><sub><var>j</var></sub>, for every variable. (Go variable by variable so you don’t miss any.)</p>
+    <p><span class="run">Target.</span> Ask whether the graph has an independent set of size at least <var>k</var>, the number of clauses.</p>
+    <p>The graph has 3<var>k</var> nodes and O(<var>k</var><sup>2</sup>) edges, so it is built in polynomial time.</p>
+
+    <h4>Worked example</h4>
+    <p>Take (<var>x</var><sub>1</sub> ∨ ¬<var>x</var><sub>2</sub> ∨ <var>x</var><sub>3</sub>) ∧ (¬<var>x</var><sub>1</sub> ∨ <var>x</var><sub>2</sub> ∨ ¬<var>x</var><sub>3</sub>) ∧ (<var>x</var><sub>1</sub> ∨ <var>x</var><sub>2</sub> ∨ ¬<var>x</var><sub>3</sub>), so <var>k</var> = 3. Variable <var>x</var><sub>1</sub> gives conflict edges from both <var>x</var><sub>1</sub> nodes to the ¬<var>x</var><sub>1</sub> node; <var>x</var><sub>2</sub> gives edges from the ¬<var>x</var><sub>2</sub> node to both <var>x</var><sub>2</sub> nodes; <var>x</var><sub>3</sub> gives edges from the <var>x</var><sub>3</sub> node to both ¬<var>x</var><sub>3</sub> nodes. That’s 9 nodes, 9 triangle edges, and 6 conflict edges.</p>
+    <figure class="diagram">
+      <div class="svg-wrap"><svg class="mid" viewBox="0 0 760 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Independent Set graph built from a three-clause formula: three triangles with dashed conflict edges">
+<text class="g-cap" x="140" y="34">C<tspan dy="4.2" font-size="9.1">1</tspan><tspan dy="-4.2"> = (x</tspan><tspan dy="4.2" font-size="9.1">1</tspan><tspan dy="-4.2"> ∨ ¬x</tspan><tspan dy="4.2" font-size="9.1">2</tspan><tspan dy="-4.2"> ∨ x</tspan><tspan dy="4.2" font-size="9.1">3</tspan><tspan dy="-4.2">)</tspan></text>
+<text class="g-cap" x="380" y="34">C<tspan dy="4.2" font-size="9.1">2</tspan><tspan dy="-4.2"> = (¬x</tspan><tspan dy="4.2" font-size="9.1">1</tspan><tspan dy="-4.2"> ∨ x</tspan><tspan dy="4.2" font-size="9.1">2</tspan><tspan dy="-4.2"> ∨ ¬x</tspan><tspan dy="4.2" font-size="9.1">3</tspan><tspan dy="-4.2">)</tspan></text>
+<text class="g-cap" x="620" y="34">C<tspan dy="4.2" font-size="9.1">3</tspan><tspan dy="-4.2"> = (x</tspan><tspan dy="4.2" font-size="9.1">1</tspan><tspan dy="-4.2"> ∨ x</tspan><tspan dy="4.2" font-size="9.1">2</tspan><tspan dy="-4.2"> ∨ ¬x</tspan><tspan dy="4.2" font-size="9.1">3</tspan><tspan dy="-4.2">)</tspan></text>
+<line class="g-tri" x1="140" y1="110" x2="80" y2="210"/>
+<line class="g-tri" x1="80" y1="210" x2="200" y2="210"/>
+<line class="g-tri" x1="200" y1="210" x2="140" y2="110"/>
+<line class="g-tri" x1="380" y1="110" x2="320" y2="210"/>
+<line class="g-tri" x1="320" y1="210" x2="440" y2="210"/>
+<line class="g-tri" x1="440" y1="210" x2="380" y2="110"/>
+<line class="g-tri" x1="620" y1="110" x2="560" y2="210"/>
+<line class="g-tri" x1="560" y1="210" x2="680" y2="210"/>
+<line class="g-tri" x1="680" y1="210" x2="620" y2="110"/>
+<path class="g-conf" d="M140,88 Q260,36 380,88"/>
+<path class="g-conf" d="M380,88 Q500,36 620,88"/>
+<path class="g-conf" d="M80,232 Q200,292 320,232"/>
+<path class="g-conf" d="M80,232 Q320,344 560,232"/>
+<path class="g-conf" d="M200,232 Q320,300 440,232"/>
+<path class="g-conf" d="M200,232 Q440,356 680,232"/>
+<circle class="g-node sel" cx="140" cy="110" r="22"/>
+<text class="g-lab on-hl" x="140" y="110">x<tspan dy="4.0" font-size="10.5">1</tspan></text>
+<circle class="g-node" cx="80" cy="210" r="22"/>
+<text class="g-lab" x="80" y="210">¬x<tspan dy="4.0" font-size="10.5">2</tspan></text>
+<circle class="g-node" cx="200" cy="210" r="22"/>
+<text class="g-lab" x="200" y="210">x<tspan dy="4.0" font-size="10.5">3</tspan></text>
+<circle class="g-node" cx="380" cy="110" r="22"/>
+<text class="g-lab" x="380" y="110">¬x<tspan dy="4.0" font-size="10.5">1</tspan></text>
+<circle class="g-node sel" cx="320" cy="210" r="22"/>
+<text class="g-lab on-hl" x="320" y="210">x<tspan dy="4.0" font-size="10.5">2</tspan></text>
+<circle class="g-node" cx="440" cy="210" r="22"/>
+<text class="g-lab" x="440" y="210">¬x<tspan dy="4.0" font-size="10.5">3</tspan></text>
+<circle class="g-node sel" cx="620" cy="110" r="22"/>
+<text class="g-lab on-hl" x="620" y="110">x<tspan dy="4.0" font-size="10.5">1</tspan></text>
+<circle class="g-node" cx="560" cy="210" r="22"/>
+<text class="g-lab" x="560" y="210">x<tspan dy="4.0" font-size="10.5">2</tspan></text>
+<circle class="g-node" cx="680" cy="210" r="22"/>
+<text class="g-lab" x="680" y="210">¬x<tspan dy="4.0" font-size="10.5">3</tspan></text>
+</svg></div>
+      <figcaption>Solid lines are triangle edges; dashed lines are conflict edges. The highlighted nodes form an independent set of size 3, matching the satisfying assignment <var>x</var><sub>1</sub> = 1, <var>x</var><sub>2</sub> = 1 (<var>x</var><sub>3</sub> can be anything).</figcaption>
+    </figure>
+
+    <h4>Why the two instances are equivalent</h4>
+    <p><span class="run">Satisfiable ⇒ independent set of size <var>k</var>.</span> Take a satisfying assignment. Every clause has at least one true literal; pick one such node from each triangle. That’s <var>k</var> nodes. No triangle edge joins two of them, since there’s only one per triangle. No conflict edge joins two of them, since a conflict edge joins <var>x</var><sub><var>j</var></sub> to ¬<var>x</var><sub><var>j</var></sub>, and those can’t both be true.</p>
+    <p><span class="run">Independent set of size <var>k</var> ⇒ satisfiable.</span> Let <var>S</var> be an independent set of size <var>k</var>. The triangle edges allow at most one node of <var>S</var> per triangle, and there are <var>k</var> triangles, so <var>S</var> has exactly one node in each. Because of the conflict edges, <var>S</var> never contains both <var>x</var><sub><var>j</var></sub> and ¬<var>x</var><sub><var>j</var></sub>. So we can set every literal in <var>S</var> to true without contradiction (set <var>x</var><sub><var>j</var></sub> = 1 if <var>x</var><sub><var>j</var></sub> appears in <var>S</var>, 0 if ¬<var>x</var><sub><var>j</var></sub> does, and anything otherwise). Each clause then contains a true literal, its node in <var>S</var>, so the formula is satisfied.</p>
+  </div>
+</article>
+
+<article class="q" id="q10">
+  <div class="q-head"><span class="q-num">10</span><h3 class="q-title">3-SAT ≤<sub>P</sub> Directed Hamiltonian Cycle, on an example</h3><label class="got"><input type="checkbox" data-got="10"> Got it</label></div>
+  <div class="prompt">
+    <p>In lecture, we translated an instance of 3-SAT into an instance of Directed Hamiltonian Cycle, such that the clauses were satisfiable if and only if the constructed graph had a Hamiltonian cycle. [On the exam, specific variables and two specific clauses will be given.]</p>
+    <p>Give the instance of Directed Hamiltonian Cycle that results from the construction described in class. Then indicate the Hamiltonian cycle in your graph corresponding to the following satisfying assignment: [a specific satisfying assignment will be given].</p>
+  </div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <h4>The construction (for <var>n</var> variables and <var>k</var> clauses)</h4>
+    <p><span class="run">One row per variable.</span> For each variable <var>x</var><sub><var>i</var></sub>, build a row <var>P</var><sub><var>i</var></sub> of <var>b</var> = 3<var>k</var> + 3 nodes <var>v</var><sub><var>i</var>,1</sub>, …, <var>v</var><sub><var>i</var>,<var>b</var></sub>, with edges in <em>both</em> directions between neighbors. Traveling the row left to right will mean <var>x</var><sub><var>i</var></sub> = 1; right to left will mean <var>x</var><sub><var>i</var></sub> = 0.</p>
+    <p><span class="run">Chain the rows.</span> From each end of <var>P</var><sub><var>i</var></sub>, add an edge to each end of <var>P</var><sub><var>i</var>+1</sub> (four edges: <var>v</var><sub><var>i</var>,1</sub> and <var>v</var><sub><var>i</var>,<var>b</var></sub> each point to both <var>v</var><sub><var>i</var>+1,1</sub> and <var>v</var><sub><var>i</var>+1,<var>b</var></sub>).</p>
+    <p><span class="run">Source and sink.</span> Add a node <var>s</var> with edges to both ends of <var>P</var><sub>1</sub>, a node <var>t</var> with edges from both ends of <var>P</var><sub><var>n</var></sub>, and the edge <var>t</var> → <var>s</var>.</p>
+    <p><span class="run">Clause nodes.</span> For each clause <var>C</var><sub><var>j</var></sub>, add a node <var>c</var><sub><var>j</var></sub>. In every row, the adjacent nodes in positions 3<var>j</var> and 3<var>j</var> + 1 are reserved for clause <var>j</var>.</p>
+    <p>If <var>C</var><sub><var>j</var></sub> contains <var>x</var><sub><var>i</var></sub>, add <var>v</var><sub><var>i</var>,3<var>j</var></sub> → <var>c</var><sub><var>j</var></sub> → <var>v</var><sub><var>i</var>,3<var>j</var>+1</sub>, a detour usable while going left to right (<var>x</var><sub><var>i</var></sub> true).</p>
+    <p>If <var>C</var><sub><var>j</var></sub> contains ¬<var>x</var><sub><var>i</var></sub>, add <var>v</var><sub><var>i</var>,3<var>j</var>+1</sub> → <var>c</var><sub><var>j</var></sub> → <var>v</var><sub><var>i</var>,3<var>j</var></sub>, a detour usable while going right to left (<var>x</var><sub><var>i</var></sub> false).</p>
+    <p>With two clauses, <var>k</var> = 2, so each row has 9 nodes; clause 1 uses positions 3 and 4, clause 2 uses positions 6 and 7, and positions 1, 2, 5, 8, 9 are buffers. The graph has <var>n</var>(3<var>k</var> + 3) + <var>k</var> + 2 nodes, which is polynomial.</p>
+    <div class="note"><p>If your lecture used a slightly different row length, use theirs. What matters is a pair of adjacent reserved nodes per clause, with buffer nodes separating the pairs so detours can’t interfere with each other.</p></div>
+
+    <h4>Worked example</h4>
+    <p>Variables <var>x</var><sub>1</sub>, <var>x</var><sub>2</sub>, <var>x</var><sub>3</sub>; clauses <var>C</var><sub>1</sub> = (<var>x</var><sub>1</sub> ∨ ¬<var>x</var><sub>2</sub> ∨ <var>x</var><sub>3</sub>) and <var>C</var><sub>2</sub> = (¬<var>x</var><sub>1</sub> ∨ ¬<var>x</var><sub>2</sub> ∨ <var>x</var><sub>3</sub>); satisfying assignment <var>x</var><sub>1</sub> = 1, <var>x</var><sub>2</sub> = 0, <var>x</var><sub>3</sub> = 1.</p>
+    <figure class="diagram">
+      <div class="svg-wrap"><svg class="wide" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Directed Hamiltonian Cycle graph built from two clauses over three variables, with the cycle highlighted">
+<defs>
+<marker id="ham-a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="m-edge" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="ham-f" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="m-faint" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="ham-c" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7.5" markerHeight="7.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="m-clause" d="M0,0 L10,5 L0,10 z"/></marker>
+</defs>
+<rect class="h-slot" x="218" y="108" width="124" height="304" rx="12"/>
+<text class="h-cap" x="280" y="100">C<tspan dy="3.7" font-size="8.0">1</tspan><tspan dy="-3.7"> slots (3, 4)</tspan></text>
+<rect class="h-slot" x="458" y="108" width="124" height="304" rx="12"/>
+<text class="h-cap" x="520" y="100">C<tspan dy="3.7" font-size="8.0">2</tspan><tspan dy="-3.7"> slots (6, 7)</tspan></text>
+<path class="h-band" d="M400,40 L80,130 L240,130 L280,195 L320,130 L720,130 L720,260 L560,260 L520,325 L480,260 L80,260 L80,390 L720,390 L400,470 L750,470 Q770,470 770,450 L770,60 Q770,40 750,40 Z"/>
+<line class="h-faint" x1="92.2" y1="132.5" x2="707.8" y2="257.5" marker-end="url(#ham-f)"/>
+<line class="h-faint" x1="707.8" y1="132.5" x2="92.2" y2="257.5" marker-end="url(#ham-f)"/>
+<line class="h-faint" x1="92.2" y1="262.5" x2="707.8" y2="387.5" marker-end="url(#ham-f)"/>
+<line class="h-faint" x1="707.8" y1="262.5" x2="92.2" y2="387.5" marker-end="url(#ham-f)"/>
+<line class="h-edge" x1="92.5" y1="130.0" x2="147.5" y2="130.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="172.5" y1="130.0" x2="227.5" y2="130.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="252.5" y1="130.0" x2="307.5" y2="130.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="332.5" y1="130.0" x2="387.5" y2="130.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="412.5" y1="130.0" x2="467.5" y2="130.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="492.5" y1="130.0" x2="547.5" y2="130.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="572.5" y1="130.0" x2="627.5" y2="130.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="652.5" y1="130.0" x2="707.5" y2="130.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="92.5" y1="260.0" x2="147.5" y2="260.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="172.5" y1="260.0" x2="227.5" y2="260.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="252.5" y1="260.0" x2="307.5" y2="260.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="332.5" y1="260.0" x2="387.5" y2="260.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="412.5" y1="260.0" x2="467.5" y2="260.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="492.5" y1="260.0" x2="547.5" y2="260.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="572.5" y1="260.0" x2="627.5" y2="260.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="652.5" y1="260.0" x2="707.5" y2="260.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="92.5" y1="390.0" x2="147.5" y2="390.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="172.5" y1="390.0" x2="227.5" y2="390.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="252.5" y1="390.0" x2="307.5" y2="390.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="332.5" y1="390.0" x2="387.5" y2="390.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="412.5" y1="390.0" x2="467.5" y2="390.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="492.5" y1="390.0" x2="547.5" y2="390.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="572.5" y1="390.0" x2="627.5" y2="390.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="652.5" y1="390.0" x2="707.5" y2="390.0" marker-start="url(#ham-a)" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="80.0" y1="142.5" x2="80.0" y2="247.5" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="720.0" y1="142.5" x2="720.0" y2="247.5" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="80.0" y1="272.5" x2="80.0" y2="377.5" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="720.0" y1="272.5" x2="720.0" y2="377.5" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="384.1" y1="44.5" x2="92.0" y2="126.6" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="415.9" y1="44.5" x2="708.0" y2="126.6" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="92.1" y1="393.0" x2="384.0" y2="466.0" marker-end="url(#ham-a)"/>
+<line class="h-edge" x1="707.9" y1="393.0" x2="416.0" y2="466.0" marker-end="url(#ham-a)"/>
+<path class="h-edge" d="M415,470 L750,470 Q770,470 770,450 L770,60 Q770,40 750,40 L416.5,40" marker-end="url(#ham-a)"/>
+<line class="h-clause" x1="246.6" y1="140.6" x2="271.9" y2="181.8" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="288.1" y1="181.8" x2="313.4" y2="140.6" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="313.4" y1="249.4" x2="288.1" y2="208.2" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="271.9" y1="208.2" x2="246.6" y2="249.4" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="242.5" y1="377.8" x2="276.9" y2="210.2" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="283.1" y1="210.2" x2="317.5" y2="377.8" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="557.5" y1="142.2" x2="523.1" y2="309.8" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="516.9" y1="309.8" x2="482.5" y2="142.2" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="553.4" y1="270.6" x2="528.1" y2="311.8" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="511.9" y1="311.8" x2="486.6" y2="270.6" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="486.6" y1="379.4" x2="511.9" y2="338.2" marker-end="url(#ham-c)"/>
+<line class="h-clause" x1="528.1" y1="338.2" x2="553.4" y2="379.4" marker-end="url(#ham-c)"/>
+<text class="h-row" x="56" y="130">x<tspan dy="4.0" font-size="10.5">1</tspan></text>
+<circle class="h-node" cx="80" cy="130" r="11"/><text class="h-num" x="80" y="130">1</text>
+<circle class="h-node" cx="160" cy="130" r="11"/><text class="h-num" x="160" y="130">2</text>
+<circle class="h-node" cx="240" cy="130" r="11"/><text class="h-num" x="240" y="130">3</text>
+<circle class="h-node" cx="320" cy="130" r="11"/><text class="h-num" x="320" y="130">4</text>
+<circle class="h-node" cx="400" cy="130" r="11"/><text class="h-num" x="400" y="130">5</text>
+<circle class="h-node" cx="480" cy="130" r="11"/><text class="h-num" x="480" y="130">6</text>
+<circle class="h-node" cx="560" cy="130" r="11"/><text class="h-num" x="560" y="130">7</text>
+<circle class="h-node" cx="640" cy="130" r="11"/><text class="h-num" x="640" y="130">8</text>
+<circle class="h-node" cx="720" cy="130" r="11"/><text class="h-num" x="720" y="130">9</text>
+<text class="h-row" x="56" y="260">x<tspan dy="4.0" font-size="10.5">2</tspan></text>
+<circle class="h-node" cx="80" cy="260" r="11"/><text class="h-num" x="80" y="260">1</text>
+<circle class="h-node" cx="160" cy="260" r="11"/><text class="h-num" x="160" y="260">2</text>
+<circle class="h-node" cx="240" cy="260" r="11"/><text class="h-num" x="240" y="260">3</text>
+<circle class="h-node" cx="320" cy="260" r="11"/><text class="h-num" x="320" y="260">4</text>
+<circle class="h-node" cx="400" cy="260" r="11"/><text class="h-num" x="400" y="260">5</text>
+<circle class="h-node" cx="480" cy="260" r="11"/><text class="h-num" x="480" y="260">6</text>
+<circle class="h-node" cx="560" cy="260" r="11"/><text class="h-num" x="560" y="260">7</text>
+<circle class="h-node" cx="640" cy="260" r="11"/><text class="h-num" x="640" y="260">8</text>
+<circle class="h-node" cx="720" cy="260" r="11"/><text class="h-num" x="720" y="260">9</text>
+<text class="h-row" x="56" y="390">x<tspan dy="4.0" font-size="10.5">3</tspan></text>
+<circle class="h-node" cx="80" cy="390" r="11"/><text class="h-num" x="80" y="390">1</text>
+<circle class="h-node" cx="160" cy="390" r="11"/><text class="h-num" x="160" y="390">2</text>
+<circle class="h-node" cx="240" cy="390" r="11"/><text class="h-num" x="240" y="390">3</text>
+<circle class="h-node" cx="320" cy="390" r="11"/><text class="h-num" x="320" y="390">4</text>
+<circle class="h-node" cx="400" cy="390" r="11"/><text class="h-num" x="400" y="390">5</text>
+<circle class="h-node" cx="480" cy="390" r="11"/><text class="h-num" x="480" y="390">6</text>
+<circle class="h-node" cx="560" cy="390" r="11"/><text class="h-num" x="560" y="390">7</text>
+<circle class="h-node" cx="640" cy="390" r="11"/><text class="h-num" x="640" y="390">8</text>
+<circle class="h-node" cx="720" cy="390" r="11"/><text class="h-num" x="720" y="390">9</text>
+<circle class="h-node" cx="400" cy="40" r="15"/><text class="h-lab" x="400" y="40">s</text>
+<circle class="h-node" cx="400" cy="470" r="15"/><text class="h-lab" x="400" y="470">t</text>
+<circle class="h-node c" cx="280" cy="195" r="14"/><text class="h-lab" x="280" y="195">c<tspan dy="3.5" font-size="9.8">1</tspan></text>
+<circle class="h-node c" cx="520" cy="325" r="14"/><text class="h-lab" x="520" y="325">c<tspan dy="3.5" font-size="9.8">2</tspan></text>
+</svg></div>
+      <figcaption>Gray edges belong to the variable rows (every horizontal edge goes both ways). Blue edges are clause detours. Dashed edges are the diagonal links between row ends. The yellow band is the Hamiltonian cycle for <var>x</var><sub>1</sub> = 1, <var>x</var><sub>2</sub> = 0, <var>x</var><sub>3</sub> = 1.</figcaption>
+    </figure>
+
+    <h4>Reading off the cycle from an assignment</h4>
+    <p>Start at <var>s</var>. For each row in order, travel left to right if the variable is 1 and right to left if it’s 0, entering each row at the correct end. For each clause, pick <em>one</em> literal that is true, and in that literal’s row take the detour through <var>c</var><sub><var>j</var></sub> at the reserved pair. Finish at <var>t</var> and return to <var>s</var>.</p>
+    <p>Here, <var>C</var><sub>1</sub> is satisfied by <var>x</var><sub>1</sub>, and <var>C</var><sub>2</sub> by ¬<var>x</var><sub>2</sub> (it’s also satisfied by <var>x</var><sub>3</sub>, but each clause node can be visited only once, so use just one detour):</p>
+    <p class="display" style="text-align:left;font-size:.98rem"><var>s</var> → <var>v</var><sub>1,1</sub> → <var>v</var><sub>1,2</sub> → <var>v</var><sub>1,3</sub> → <var>c</var><sub>1</sub> → <var>v</var><sub>1,4</sub> → ⋯ → <var>v</var><sub>1,9</sub> → <var>v</var><sub>2,9</sub> → <var>v</var><sub>2,8</sub> → <var>v</var><sub>2,7</sub> → <var>c</var><sub>2</sub> → <var>v</var><sub>2,6</sub> → ⋯ → <var>v</var><sub>2,1</sub> → <var>v</var><sub>3,1</sub> → ⋯ → <var>v</var><sub>3,9</sub> → <var>t</var> → <var>s</var></p>
+
+    <h4>Why the construction works (if asked)</h4>
+    <p><span class="run">Satisfiable ⇒ Hamiltonian cycle:</span> the cycle above visits every row node once and every clause node once.</p>
+    <p><span class="run">Hamiltonian cycle ⇒ satisfiable:</span> if a cycle enters <var>c</var><sub><var>j</var></sub> from <var>v</var><sub><var>i</var>,3<var>j</var></sub>, it must leave to <var>v</var><sub><var>i</var>,3<var>j</var>+1</sub>; otherwise <var>v</var><sub><var>i</var>,3<var>j</var>+1</sub> could only be entered from its other neighbor and would then have nowhere unvisited to go. So removing the clause nodes leaves a path through each row in a single direction. Read off <var>x</var><sub><var>i</var></sub> from the direction of row <var>i</var>; every clause node was entered by a detour that only works when its literal is true, so every clause is satisfied.</p>
+  </div>
+</article>
+
+<article class="q" id="q11">
+  <div class="q-head"><span class="q-num">11</span><h3 class="q-title">Subset Sum ≤<sub>P</sub> Scheduling with Release Times and Deadlines</h3><label class="got"><input type="checkbox" data-got="11"> Got it</label></div>
+  <div class="prompt"><p>Explain how to take an instance of Subset Sum and construct an instance of Scheduling with Release Times and Deadlines, such that the two instances are equivalent (the answer is yes for one exactly when the answer is yes for the other).</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">The problems.</span> Subset Sum: given natural numbers <var>w</var><sub>1</sub>, …, <var>w</var><sub><var>n</var></sub> and a target <var>W</var>, is there a subset summing to exactly <var>W</var>? Scheduling: given jobs with release time <var>r</var><sub><var>i</var></sub>, deadline <var>d</var><sub><var>i</var></sub>, and duration <var>t</var><sub><var>i</var></sub>, can a single machine run every job without interruption inside its window, with no two jobs overlapping?</p>
+    <h4>Construction</h4>
+    <p>Let <var>S</var> = <var>w</var><sub>1</sub> + ⋯ + <var>w</var><sub><var>n</var></sub>. (If <var>W</var> &gt; <var>S</var> the answer is obviously no; output any infeasible instance, such as one job with <var>r</var> = 0, <var>d</var> = 1, <var>t</var> = 2.)</p>
+    <p>For each <var>i</var>, create job <var>i</var> with release time 0, deadline <var>S</var> + 1, and duration <var>w</var><sub><var>i</var></sub>.</p>
+    <p>Create one extra job, <var>n</var> + 1, with release time <var>W</var>, deadline <var>W</var> + 1, and duration 1.</p>
+    <h4>Why they are equivalent</h4>
+    <p>Everything must finish by time <var>S</var> + 1, and the total duration of all jobs is exactly <var>S</var> + 1, so a feasible schedule keeps the machine busy on all of [0, <var>S</var> + 1) with no idle time. Job <var>n</var> + 1 has no slack: it must run exactly in [<var>W</var>, <var>W</var> + 1).</p>
+    <p><span class="run">Subset exists ⇒ schedule exists.</span> If the jobs in subset <var>A</var> have sizes summing to <var>W</var>, run them back to back in [0, <var>W</var>), job <var>n</var> + 1 in [<var>W</var>, <var>W</var> + 1), and the rest (total <var>S</var> − <var>W</var>) back to back in [<var>W</var> + 1, <var>S</var> + 1). Every job is inside its window.</p>
+    <p><span class="run">Schedule exists ⇒ subset exists.</span> In a feasible schedule, job <var>n</var> + 1 occupies [<var>W</var>, <var>W</var> + 1). Jobs can’t be interrupted, so each other job lies entirely in [0, <var>W</var>) or entirely in [<var>W</var> + 1, <var>S</var> + 1). Those intervals have total length <var>W</var> + (<var>S</var> − <var>W</var>) = <var>S</var>, exactly the total duration of jobs 1 through <var>n</var>, so both are completely full. The jobs in [0, <var>W</var>) therefore have durations summing to exactly <var>W</var>, and their <var>w</var><sub><var>i</var></sub> form the subset.</p>
+    <p><span class="run">Polynomial time.</span> <var>n</var> + 1 jobs, and the numbers <var>S</var> + 1 and <var>W</var> + 1 have about as many bits as the input numbers.</p>
+  </div>
+</article>
+
+<article class="q" id="q12">
+  <div class="q-head"><span class="q-num">12</span><h3 class="q-title">3-Dimensional Matching ≤<sub>P</sub> Subset Sum</h3><label class="got"><input type="checkbox" data-got="12"> Got it</label></div>
+  <div class="prompt"><p>Explain how to take an instance of 3-Dimensional Matching and construct an instance of Subset Sum such that the two instances are equivalent (the answer is yes for one exactly when the answer is yes for the other).</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">3-D Matching.</span> Disjoint sets <var>X</var> = {<var>x</var><sub>1</sub>, …, <var>x</var><sub><var>n</var></sub>}, <var>Y</var> = {<var>y</var><sub>1</sub>, …, <var>y</var><sub><var>n</var></sub>}, <var>Z</var> = {<var>z</var><sub>1</sub>, …, <var>z</var><sub><var>n</var></sub>}, and a set <var>T</var> ⊆ <var>X</var> × <var>Y</var> × <var>Z</var> of <var>m</var> triples. Is there a set of <var>n</var> triples in which every element of <var>X</var> ∪ <var>Y</var> ∪ <var>Z</var> appears exactly once?</p>
+    <p><span class="run">Idea.</span> Give every element its own digit. Each triple becomes a number with a 1 in the three digits of its elements and 0 elsewhere; ask whether some of these numbers add up to 111…1 (3<var>n</var> ones).</p>
+    <h4>Construction</h4>
+    <p>Work in base <var>d</var> = <var>m</var> + 1. Element <var>x</var><sub><var>i</var></sub> owns digit <var>i</var>, <var>y</var><sub><var>j</var></sub> owns digit <var>n</var> + <var>j</var>, and <var>z</var><sub><var>k</var></sub> owns digit 2<var>n</var> + <var>k</var>. For each triple <var>t</var> = (<var>x</var><sub><var>i</var></sub>, <var>y</var><sub><var>j</var></sub>, <var>z</var><sub><var>k</var></sub>) in <var>T</var>, create</p>
+    <p class="display"><var>w</var><sub><var>t</var></sub> = <var>d</var><sup> <var>i</var>−1</sup> + <var>d</var><sup> <var>n</var>+<var>j</var>−1</sup> + <var>d</var><sup> 2<var>n</var>+<var>k</var>−1</sup></p>
+    <p>and set the target <var>W</var> = <var>d</var><sup>0</sup> + <var>d</var><sup>1</sup> + ⋯ + <var>d</var><sup>3<var>n</var>−1</sup>, the number whose 3<var>n</var> base-<var>d</var> digits are all 1.</p>
+    <h4>Why base <var>m</var> + 1: no carries</h4>
+    <p>Each element appears in at most <var>m</var> triples, so adding up any collection of the <var>w</var><sub><var>t</var></sub> puts at most <var>m</var> &lt; <var>d</var> in each digit. Nothing ever carries, so each digit of the sum is exactly the number of chosen triples containing that element.</p>
+    <h4>Why they are equivalent</h4>
+    <p><span class="run">Matching ⇒ subset.</span> A perfect matching covers each element exactly once, so every digit of the sum of its numbers is 1. The sum is <var>W</var>.</p>
+    <p><span class="run">Subset ⇒ matching.</span> If some numbers sum to <var>W</var>, then (no carries) every digit count is exactly 1, so every element lies in exactly one chosen triple. That’s a perfect 3-D matching; it has exactly <var>n</var> triples since each contributes three 1s and <var>W</var> has 3<var>n</var>.</p>
+    <p><span class="run">Polynomial time.</span> <var>m</var> numbers, each with 3<var>n</var> base-<var>d</var> digits, which is O(<var>n</var> log <var>m</var>) bits apiece. The values are exponentially large, but their bit-lengths are polynomial, which is all that matters.</p>
+  </div>
+</article>
+
+<article class="q" id="q13">
+  <div class="q-head"><span class="q-num">13</span><h3 class="q-title">Maximum independent set from the yes/no version</h3><label class="got"><input type="checkbox" data-got="13"> Got it</label></div>
+  <div class="prompt"><p>Suppose you found a polynomial-time algorithm that answered: “Given a graph <var>G</var> = (<var>V</var>, <var>E</var>) and a number <var>k</var>, does <var>G</var> have an independent set of size at least <var>k</var>?” Explain how you could use it to get a polynomial-time algorithm for: “Given <var>G</var>, what is the maximum size of an independent set in <var>G</var>?”</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p>Call the decision algorithm <var>A</var>(<var>G</var>, <var>k</var>), and let <var>n</var> = |<var>V</var>|. The maximum size <var>k</var>* is somewhere between 0 and <var>n</var> (the empty set is always independent).</p>
+<pre class="algo">MaxIndependentSetSize(G):
+    for k = n down to 1:
+        if A(G, k) says yes:
+            return k
+    return 0</pre>
+    <p><span class="run">Correct.</span> <var>A</var>(<var>G</var>, <var>k</var>) says yes exactly when <var>k</var> ≤ <var>k</var>*, so the first yes, counting down from <var>n</var>, comes at <var>k</var> = <var>k</var>*.</p>
+    <p><span class="run">Polynomial.</span> At most <var>n</var> calls to <var>A</var>, each polynomial in the size of <var>G</var>, plus O(<var>n</var>) other work. <var>n</var> is at most the input size, and <var>n</var> times a polynomial is a polynomial. (Binary search over 0 to <var>n</var> also works and uses only O(log <var>n</var>) calls, since the answers are yes up to <var>k</var>* and no after.)</p>
+    <p><span class="run">If asked to find the set itself.</span> Once you know <var>k</var>*, go through the vertices one at a time: if <var>A</var>(<var>G</var> − <var>v</var>, <var>k</var>*) still says yes, delete <var>v</var> for good. After every vertex is checked, the vertices that remain form an independent set of size <var>k</var>*. That’s <var>n</var> more calls.</p>
+  </div>
+</article>
+</section>
+
+<!-- ============ PART: NEW NP-COMPLETENESS PROOFS ============ -->
+<section class="part" aria-labelledby="p-np">
+<h2 id="p-np">Proving a new problem NP-complete</h2>
+<p class="part-intro">Every answer here follows the same seven-part template from Question 6, so you can reuse the structure on any problem the exam throws at you.</p>
+
+<article class="q" id="q14">
+  <div class="q-head"><span class="q-num">14</span><h3 class="q-title">Hitting Set is NP-complete</h3><label class="got"><input type="checkbox" data-got="14"> Got it</label></div>
+  <div class="prompt">
+    <p><var>X</var> = {<var>x</var><sub>1</sub>, …, <var>x</var><sub><var>n</var></sub>} and <var>S</var><sub>1</sub>, …, <var>S</var><sub><var>m</var></sub> ⊆ <var>X</var>. <var>H</var> ⊆ <var>X</var> is a hitting set of size at most <var>k</var> if |<var>H</var>| ≤ <var>k</var> and <var>H</var> ∩ <var>S</var><sub><var>i</var></sub> ≠ ∅ for every <var>i</var>: <var>H</var> has at most <var>k</var> elements and shares at least one element with (“hits”) each <var>S</var><sub><var>i</var></sub>.</p>
+    <p>Given <var>X</var>, the <var>S</var><sub><var>i</var></sub>, and <var>k</var>, the Hitting Set Problem asks: is there a hitting set of size at most <var>k</var>? Show that the Hitting Set Problem is NP-Complete.</p>
+  </div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">In NP.</span> The certificate is the set <var>H</var> itself, at most <var>n</var> elements, so polynomial size. The certifier checks that <var>H</var> ⊆ <var>X</var>, that |<var>H</var>| ≤ <var>k</var>, and, for each <var>i</var> = 1, …, <var>m</var>, that some element of <var>H</var> lies in <var>S</var><sub><var>i</var></sub>. That takes O(<var>m</var> · <var>n</var><sup>2</sup>) time even done naively, so it is polynomial. The certifier accepts some <var>H</var> exactly when a hitting set of size at most <var>k</var> exists.</p>
+    <p><span class="run">Known problem.</span> We show Vertex Cover ≤<sub>P</sub> Hitting Set. Vertex Cover (shown NP-complete in class): given a graph <var>G</var> = (<var>V</var>, <var>E</var>) and <var>k</var>, is there a set <var>C</var> ⊆ <var>V</var> with |<var>C</var>| ≤ <var>k</var> containing at least one endpoint of every edge?</p>
+    <p><span class="run">Construction.</span> Given an arbitrary instance (<var>G</var>, <var>k</var>) of Vertex Cover, let the ground set be <var>X</var> = <var>V</var>. For each edge <var>e</var> = (<var>u</var>, <var>v</var>) ∈ <var>E</var>, create the subset <var>S</var><sub><var>e</var></sub> = {<var>u</var>, <var>v</var>}. Keep the same <var>k</var>.</p>
+    <p><span class="run">Polynomial time.</span> |<var>V</var>| elements and |<var>E</var>| subsets of size 2: O(|<var>V</var>| + |<var>E</var>|) time.</p>
+    <p><span class="run">Vertex cover ⇒ hitting set.</span> Let <var>C</var> be a vertex cover with |<var>C</var>| ≤ <var>k</var>, and take <var>H</var> = <var>C</var>. For each set <var>S</var><sub><var>e</var></sub> = {<var>u</var>, <var>v</var>}, <var>C</var> covers edge <var>e</var>, so it contains <var>u</var> or <var>v</var>, and <var>H</var> ∩ <var>S</var><sub><var>e</var></sub> ≠ ∅. So <var>H</var> is a hitting set of size at most <var>k</var>.</p>
+    <p><span class="run">Hitting set ⇒ vertex cover.</span> Let <var>H</var> be a hitting set with |<var>H</var>| ≤ <var>k</var>. Then <var>H</var> ⊆ <var>V</var>, and for each edge <var>e</var> = (<var>u</var>, <var>v</var>), <var>H</var> hits {<var>u</var>, <var>v</var>}, so it contains an endpoint of <var>e</var>. So <var>H</var> is a vertex cover of size at most <var>k</var>.</p>
+    <p><span class="run">Conclusion.</span> Hitting Set is in NP, and the NP-complete problem Vertex Cover reduces to it, so Hitting Set is NP-complete.</p>
+    <div class="note"><p>Intuition worth one sentence on the exam: Vertex Cover is exactly the special case of Hitting Set where every set has two elements.</p></div>
+  </div>
+</article>
+
+<article class="q" id="q15">
+  <div class="q-head"><span class="q-num">15</span><h3 class="q-title"><var>k</var>-Coloring is NP-complete</h3><label class="got"><input type="checkbox" data-got="15"> Got it</label></div>
+  <div class="prompt"><p>Fix an integer <var>k</var> &gt; 3. The <var>k</var>-Coloring problem asks: given a graph <var>G</var>, can <var>G</var> be properly colored with <var>k</var> colors? Prove that <var>k</var>-Coloring is NP-Complete. (Hint: an “easy” way is a polynomial time reduction from 3-coloring to <var>k</var>-coloring.)</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">In NP.</span> The certificate is a color <var>c</var>(<var>v</var>) ∈ {1, …, <var>k</var>} for each vertex: O(|<var>V</var>| log <var>k</var>) bits. The certifier checks every color is in range and that <var>c</var>(<var>u</var>) ≠ <var>c</var>(<var>v</var>) for every edge (<var>u</var>, <var>v</var>), in O(|<var>V</var>| + |<var>E</var>|) time. A certificate passes exactly when it is a proper <var>k</var>-coloring.</p>
+    <p><span class="run">Known problem.</span> We show 3-Coloring ≤<sub>P</sub> <var>k</var>-Coloring. 3-Coloring was shown NP-complete in class.</p>
+    <p><span class="run">Construction.</span> Given an arbitrary graph <var>G</var>, build <var>G</var>′ by adding <var>k</var> − 3 new vertices <var>a</var><sub>1</sub>, …, <var>a</var><sub><var>k</var>−3</sub>. Join every pair of new vertices to each other (they form a clique), and join every new vertex to every vertex of <var>G</var>.</p>
+    <p><span class="run">Polynomial time.</span> We add <var>k</var> − 3 vertices and (<var>k</var> − 3)|<var>V</var>| + (<var>k</var> − 3)(<var>k</var> − 4)/2 edges. Since <var>k</var> is a fixed constant, that’s O(|<var>V</var>| + |<var>E</var>|).</p>
+    <p><span class="run">3-colorable ⇒ <var>k</var>-colorable.</span> Color <var>G</var> properly with colors 1, 2, 3, and give <var>a</var><sub>1</sub>, …, <var>a</var><sub><var>k</var>−3</sub> the distinct colors 4, …, <var>k</var>. Edges inside <var>G</var> are fine; edges among the new vertices join different colors; edges between a new vertex (color ≥ 4) and a vertex of <var>G</var> (color ≤ 3) join different colors. So <var>G</var>′ is properly <var>k</var>-colored.</p>
+    <p><span class="run"><var>k</var>-colorable ⇒ 3-colorable.</span> Take a proper <var>k</var>-coloring of <var>G</var>′. The new vertices form a clique, so they use <var>k</var> − 3 different colors. Every vertex of <var>G</var> is adjacent to all of them, so no vertex of <var>G</var> uses any of those colors; the vertices of <var>G</var> use only the remaining 3 colors. Every edge of <var>G</var> is an edge of <var>G</var>′, so this is a proper 3-coloring of <var>G</var>.</p>
+    <p><span class="run">Conclusion.</span> <var>k</var>-Coloring is in NP and 3-Coloring reduces to it, so <var>k</var>-Coloring is NP-complete for every fixed <var>k</var> &gt; 3.</p>
+  </div>
+</article>
+
+<article class="q" id="q16">
+  <div class="q-head"><span class="q-num">16</span><h3 class="q-title">4-Dimensional Matching is NP-complete</h3><label class="got"><input type="checkbox" data-got="16"> Got it</label></div>
+  <div class="prompt"><p>We have 4 sets <var>W</var>, <var>X</var>, <var>Y</var>, <var>Z</var>, each of size <var>n</var>, and a collection of quadruples <var>Q</var> ⊆ <var>W</var> × <var>X</var> × <var>Y</var> × <var>Z</var>. The 4-Dimensional Matching Problem asks: do there exist <var>n</var> quadruples in <var>Q</var> such that each element of <var>W</var> ∪ <var>X</var> ∪ <var>Y</var> ∪ <var>Z</var> is in exactly one of them? Prove that it is NP-Complete.</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">In NP.</span> The certificate is a list of <var>n</var> quadruples. The certifier checks each one is in <var>Q</var> and that every element of <var>W</var> ∪ <var>X</var> ∪ <var>Y</var> ∪ <var>Z</var> appears in exactly one of them (count occurrences): O(<var>n</var> · |<var>Q</var>|) time, polynomial.</p>
+    <p><span class="run">Known problem.</span> We show 3-Dimensional Matching ≤<sub>P</sub> 4-Dimensional Matching. 3-D Matching was shown NP-complete in lecture.</p>
+    <p><span class="run">Construction.</span> Given an arbitrary 3-D Matching instance (<var>X</var>, <var>Y</var>, <var>Z</var>, <var>T</var>) with |<var>X</var>| = |<var>Y</var>| = |<var>Z</var>| = <var>n</var>, create a new set <var>W</var> = {<var>w</var><sub>1</sub>, …, <var>w</var><sub><var>n</var></sub>} and let</p>
+    <p class="display"><var>Q</var> = { (<var>w</var>, <var>x</var>, <var>y</var>, <var>z</var>) : <var>w</var> ∈ <var>W</var> and (<var>x</var>, <var>y</var>, <var>z</var>) ∈ <var>T</var> }.</p>
+    <p>That is, pair every new element with every triple.</p>
+    <p><span class="run">Polynomial time.</span> |<var>Q</var>| = <var>n</var> · |<var>T</var>|, so building <var>Q</var> takes polynomial time.</p>
+    <p><span class="run">3-D matching ⇒ 4-D matching.</span> Let <var>t</var><sub>1</sub>, …, <var>t</var><sub><var>n</var></sub> be a perfect 3-D matching. The quadruples (<var>w</var><sub><var>i</var></sub>, <var>t</var><sub><var>i</var></sub>) for <var>i</var> = 1, …, <var>n</var> are all in <var>Q</var>. Each <var>w</var><sub><var>i</var></sub> is used once, and each element of <var>X</var> ∪ <var>Y</var> ∪ <var>Z</var> is used once because the <var>t</var><sub><var>i</var></sub> already did that.</p>
+    <p><span class="run">4-D matching ⇒ 3-D matching.</span> Take <var>n</var> quadruples from <var>Q</var> covering every element exactly once. Drop the <var>W</var>-coordinate of each. Every quadruple came from a triple in <var>T</var>, so we get <var>n</var> triples in <var>T</var>, and every element of <var>X</var> ∪ <var>Y</var> ∪ <var>Z</var> is still covered exactly once. That’s a perfect 3-D matching.</p>
+    <p><span class="run">Conclusion.</span> 4-D Matching is in NP and 3-D Matching reduces to it, so 4-D Matching is NP-complete.</p>
+  </div>
+</article>
+
+<article class="q" id="q17">
+  <div class="q-head"><span class="q-num">17</span><h3 class="q-title">Small-Diameter Clustering is NP-complete</h3><label class="got"><input type="checkbox" data-got="17"> Got it</label></div>
+  <div class="prompt">
+    <p><var>n</var> points <var>p</var><sub>1</sub>, …, <var>p</var><sub><var>n</var></sub> have distances with <var>d</var>(<var>p</var><sub><var>i</var></sub>, <var>p</var><sub><var>j</var></sub>) &gt; 0 for <var>i</var> ≠ <var>j</var> and <var>d</var>(<var>p</var><sub><var>i</var></sub>, <var>p</var><sub><var>j</var></sub>) = <var>d</var>(<var>p</var><sub><var>j</var></sub>, <var>p</var><sub><var>i</var></sub>). Given also a bound <var>B</var> &gt; 0 and an integer <var>k</var> ≥ 3, the Small-Diameter Clustering Problem asks: can the points be partitioned into <var>k</var> sets so that any two points in the same set are at distance at most <var>B</var>? Prove it is NP-Complete.</p>
+  </div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">In NP.</span> The certificate assigns each point a cluster number in {1, …, <var>k</var>}. The certifier checks every pair of points with the same number has distance at most <var>B</var>: O(<var>n</var><sup>2</sup>) comparisons, polynomial.</p>
+    <p><span class="run">Known problem.</span> We show 3-Coloring ≤<sub>P</sub> Small-Diameter Clustering. (<var>k</var> is part of the input here, so we may choose <var>k</var> = 3.)</p>
+    <p><span class="run">Construction.</span> Given an arbitrary graph <var>G</var> = (<var>V</var>, <var>E</var>), make one point per vertex. For distinct vertices <var>u</var>, <var>v</var>, set <var>d</var>(<var>u</var>, <var>v</var>) = 2 if (<var>u</var>, <var>v</var>) ∈ <var>E</var>, and <var>d</var>(<var>u</var>, <var>v</var>) = 1 otherwise. Set <var>B</var> = 1 and <var>k</var> = 3. These distances are positive and symmetric, as the problem requires.</p>
+    <p><span class="run">Polynomial time.</span> We write down |<var>V</var>|(|<var>V</var>| − 1)/2 distances: O(|<var>V</var>|<sup>2</sup>) time.</p>
+    <p><span class="run">3-coloring ⇒ clustering.</span> Use the three color classes as the three clusters. Two points in the same cluster have the same color, so they are not adjacent, so their distance is 1 ≤ <var>B</var>.</p>
+    <p><span class="run">Clustering ⇒ 3-coloring.</span> Given a valid partition into 3 clusters, color each vertex by its cluster. If (<var>u</var>, <var>v</var>) is an edge, then <var>d</var>(<var>u</var>, <var>v</var>) = 2 &gt; <var>B</var>, so <var>u</var> and <var>v</var> are in different clusters and get different colors. So this is a proper 3-coloring.</p>
+    <p><span class="run">Conclusion.</span> Small-Diameter Clustering is in NP and 3-Coloring reduces to it, so it is NP-complete.</p>
+    <div class="note"><p>If your professor insists all <var>k</var> clusters be nonempty: when a coloring uses fewer than 3 colors and <var>n</var> ≥ 3, move single vertices into the empty classes. A one-vertex class is fine, and removing a vertex from a class can’t create a conflict.</p></div>
+  </div>
+</article>
+
+<article class="q" id="q18">
+  <div class="q-head"><span class="q-num">18</span><h3 class="q-title">Scheduling with a Blackout Interval is NP-complete</h3><label class="got"><input type="checkbox" data-got="18"> Got it</label></div>
+  <div class="prompt">
+    <p>One machine, <var>n</var> jobs. Job <var>i</var> has integer release time <var>r</var><sub><var>i</var></sub> ≥ 0, processing time <var>t</var><sub><var>i</var></sub> &gt; 0, and deadline <var>d</var><sub><var>i</var></sub> &gt; 0. The machine is unavailable during a blackout [<var>a</var>, <var>b</var>), with integers 0 ≤ <var>a</var> &lt; <var>b</var>. A feasible schedule gives each job a start time σ<sub><var>i</var></sub> with <var>r</var><sub><var>i</var></sub> ≤ σ<sub><var>i</var></sub> and σ<sub><var>i</var></sub> + <var>t</var><sub><var>i</var></sub> ≤ <var>d</var><sub><var>i</var></sub>; no two jobs overlap; and every [σ<sub><var>i</var></sub>, σ<sub><var>i</var></sub> + <var>t</var><sub><var>i</var></sub>) is disjoint from [<var>a</var>, <var>b</var>). Does a feasible schedule exist? Prove this problem is NP-Complete.</p>
+  </div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">In NP.</span> The certificate is the list of start times σ<sub>1</sub>, …, σ<sub><var>n</var></sub>. Each can be taken to be an integer between 0 and max <var>d</var><sub><var>i</var></sub>, so the certificate has polynomial size. The certifier checks <var>r</var><sub><var>i</var></sub> ≤ σ<sub><var>i</var></sub> and σ<sub><var>i</var></sub> + <var>t</var><sub><var>i</var></sub> ≤ <var>d</var><sub><var>i</var></sub> for each job; checks the blackout (σ<sub><var>i</var></sub> + <var>t</var><sub><var>i</var></sub> ≤ <var>a</var> or σ<sub><var>i</var></sub> ≥ <var>b</var>); then sorts the jobs by start time and checks each finishes before the next starts. O(<var>n</var> log <var>n</var>) time.</p>
+    <p><span class="run">Known problem.</span> We show Scheduling with Release Times and Deadlines ≤<sub>P</sub> Scheduling with a Blackout Interval. The former was shown NP-complete in class (Question 11).</p>
+    <p><span class="run">Construction.</span> Given an arbitrary instance with jobs (<var>r</var><sub><var>i</var></sub>, <var>t</var><sub><var>i</var></sub>, <var>d</var><sub><var>i</var></sub>), let <var>D</var> = max<sub><var>i</var></sub> <var>d</var><sub><var>i</var></sub>. Output the same jobs with blackout [<var>a</var>, <var>b</var>) = [<var>D</var>, <var>D</var> + 1). These are nonnegative integers with <var>a</var> &lt; <var>b</var>.</p>
+    <p><span class="run">Polynomial time.</span> Copy the jobs and compute a maximum: O(<var>n</var>).</p>
+    <p><span class="run">Feasible without blackout ⇒ feasible with blackout.</span> Use the same start times. Every job finishes by <var>d</var><sub><var>i</var></sub> ≤ <var>D</var> = <var>a</var>, so each [σ<sub><var>i</var></sub>, σ<sub><var>i</var></sub> + <var>t</var><sub><var>i</var></sub>) lies inside [0, <var>D</var>) and misses [<var>D</var>, <var>D</var> + 1). Windows and non-overlap are unchanged.</p>
+    <p><span class="run">Feasible with blackout ⇒ feasible without.</span> A feasible schedule for the blackout instance already meets every window and has no overlaps; just ignore the blackout condition.</p>
+    <p><span class="run">Conclusion.</span> The problem is in NP, and an NP-complete problem reduces to it, so it is NP-complete.</p>
+    <div class="note"><p>Alternative, if you’d rather start from Subset Sum: copy Question 11 but replace the special job <var>n</var> + 1 with the blackout [<var>W</var>, <var>W</var> + 1). The same “no idle time” argument goes through word for word.</p></div>
+  </div>
+</article>
+</section>
+
+<!-- ============ PART: APPROXIMATION ============ -->
+<section class="part" aria-labelledby="p-apx">
+<h2 id="p-apx">Approximation algorithms</h2>
+
+<article class="q" id="q19">
+  <div class="q-head"><span class="q-num">19</span><h3 class="q-title">Vertex cover 2-approximation: the algorithm</h3><label class="got"><input type="checkbox" data-got="19"> Got it</label></div>
+  <div class="prompt"><p>Let <var>G</var> = (<var>V</var>, <var>E</var>) be a graph whose minimum vertex cover has size <var>m</var>*. There is a polynomial-time algorithm producing a vertex cover of size <var>m</var> with <var>m</var>* ≤ <var>m</var> ≤ 2<var>m</var>*. Describe this algorithm, argue why it runs in polynomial time, and explain why it results in a vertex cover.</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+<pre class="algo">ApproxVertexCover(G = (V, E)):
+    C  ← ∅
+    E' ← E
+    while E' is not empty:
+        pick any edge (u, v) in E'
+        C ← C ∪ {u, v}                      // take BOTH endpoints
+        remove from E' every edge touching u or v
+    return C</pre>
+    <p><span class="run">Polynomial time.</span> Each pass through the loop removes at least one edge, namely (<var>u</var>, <var>v</var>) itself, so there are at most |<var>E</var>| passes. Each pass scans <var>E</var>′ once, O(|<var>E</var>|) time. Total O(|<var>E</var>|<sup>2</sup>), polynomial. (With adjacency lists it’s O(|<var>V</var>| + |<var>E</var>|).)</p>
+    <p><span class="run">It produces a vertex cover.</span> An edge is only ever removed from <var>E</var>′ because it touches <var>u</var> or <var>v</var> at a moment when <var>u</var> and <var>v</var> were just added to <var>C</var>. So every removed edge has an endpoint in <var>C</var>. The loop stops only when <var>E</var>′ is empty, meaning every edge has been removed, so every edge has an endpoint in <var>C</var>.</p>
+    <div class="note"><p>This is the standard algorithm (the chosen edges form a maximal matching). If your lecture presented the “pricing method” instead, check your notes, since the proof is shaped differently.</p></div>
+  </div>
+</article>
+
+<article class="q" id="q20">
+  <div class="q-head"><span class="q-num">20</span><h3 class="q-title">Vertex cover 2-approximation: proving <var>m</var>* ≤ <var>m</var> ≤ 2<var>m</var>*</h3><label class="got"><input type="checkbox" data-got="20"> Got it</label></div>
+  <div class="prompt"><p>For the algorithm in Question 19, prove the inequality <var>m</var>* ≤ <var>m</var> ≤ 2<var>m</var>*. (You will need to describe the algorithm.)</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p>Describe the algorithm as in Question 19 (pick any remaining edge, add both endpoints, delete all edges touching them, repeat), then:</p>
+    <p><span class="run">Lower bound, <var>m</var>* ≤ <var>m</var>.</span> The algorithm outputs a vertex cover (Question 19), and <var>m</var>* is the size of the smallest vertex cover, so <var>m</var>* ≤ <var>m</var>.</p>
+    <p><span class="run">Upper bound, <var>m</var> ≤ 2<var>m</var>*.</span> Let <var>A</var> be the set of edges the algorithm picked.</p>
+    <p>First, no two edges in <var>A</var> share an endpoint: when (<var>u</var>, <var>v</var>) is picked, every edge touching <var>u</var> or <var>v</var> is deleted, so no later pick can touch them. (So <var>A</var> is a matching.) This means the 2|<var>A</var>| endpoints are all different, and <var>m</var> = |<var>C</var>| = 2|<var>A</var>|.</p>
+    <p>Second, let <var>C</var>* be a minimum vertex cover, |<var>C</var>*| = <var>m</var>*. <var>C</var>* must cover every edge of <var>A</var>, so it contains at least one endpoint of each. Since edges of <var>A</var> share no endpoints, these are |<var>A</var>| <em>different</em> vertices. So <var>m</var>* ≥ |<var>A</var>| = <var>m</var>/2, which gives <var>m</var> ≤ 2<var>m</var>*.</p>
+  </div>
+</article>
+
+<article class="q" id="q21">
+  <div class="q-head"><span class="q-num">21</span><h3 class="q-title">Speeder trucks: the greedy loading is within a factor of 2</h3><label class="got"><input type="checkbox" data-got="21"> Got it</label></div>
+  <div class="prompt">
+    <p>A shipment has <var>n</var> containers with weights <var>w</var><sub>1</sub>, …, <var>w</var><sub><var>n</var></sub>, each <var>w</var><sub><var>i</var></sub> ≤ <var>M</var>, the capacity of every speeder truck. Greedy: load containers in order until one more would exceed <var>M</var>, send the truck, start the next truck, and continue until everything is loaded.</p>
+    <p>If <var>m</var>* is the minimum number of trucks when containers may be assigned in any way, and <var>m</var> is the number greedy uses, show <var>m</var>* ≤ <var>m</var> ≤ 2<var>m</var>*.</p>
+  </div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p>Let <var>L</var><sub>1</sub>, …, <var>L</var><sub><var>m</var></sub> be the total weight loaded on greedy’s trucks, and let <var>W</var> = <var>w</var><sub>1</sub> + ⋯ + <var>w</var><sub><var>n</var></sub> = <var>L</var><sub>1</sub> + ⋯ + <var>L</var><sub><var>m</var></sub>.</p>
+    <p><span class="run">Lower bound, <var>m</var>* ≤ <var>m</var>.</span> Greedy produces a valid assignment: no truck goes over <var>M</var>, and since every <var>w</var><sub><var>i</var></sub> ≤ <var>M</var>, every container fits in an empty truck, so greedy always makes progress. <var>m</var>* is the minimum over all valid assignments, so <var>m</var>* ≤ <var>m</var>.</p>
+    <p><span class="run">Fact 1: even the best plan needs <var>m</var>* ≥ <var>W</var>/<var>M</var>.</span> Each truck carries at most <var>M</var>, so <var>m</var>* trucks carry at most <var>m</var>*<var>M</var>, which must be at least <var>W</var>.</p>
+    <p><span class="run">Fact 2: any two consecutive greedy trucks carry more than <var>M</var> together.</span> Truck <var>j</var> + 1 started only because its first container, of weight <var>w</var>, didn’t fit on truck <var>j</var>: <var>L</var><sub><var>j</var></sub> + <var>w</var> &gt; <var>M</var>. That container rides on truck <var>j</var> + 1, so <var>w</var> ≤ <var>L</var><sub><var>j</var>+1</sub>, and <var>L</var><sub><var>j</var></sub> + <var>L</var><sub><var>j</var>+1</sub> &gt; <var>M</var>.</p>
+    <p><span class="run">Upper bound, <var>m</var> ≤ 2<var>m</var>*.</span> If <var>m</var> = 1, then <var>m</var> ≤ 2<var>m</var>* trivially. Otherwise add Fact 2 over <var>j</var> = 1, …, <var>m</var> − 1:</p>
+    <p class="display">(<var>L</var><sub>1</sub> + <var>L</var><sub>2</sub>) + (<var>L</var><sub>2</sub> + <var>L</var><sub>3</sub>) + ⋯ + (<var>L</var><sub><var>m</var>−1</sub> + <var>L</var><sub><var>m</var></sub>) &gt; (<var>m</var> − 1)<var>M</var>.</p>
+    <p>Each <var>L</var><sub><var>j</var></sub> appears at most twice on the left, so the left side is at most 2<var>W</var>. Using Fact 1:</p>
+    <p class="display">(<var>m</var> − 1)<var>M</var> &lt; 2<var>W</var> ≤ 2<var>m</var>*<var>M</var>, &nbsp;so&nbsp; <var>m</var> − 1 &lt; 2<var>m</var>*.</p>
+    <p>Since <var>m</var> and <var>m</var>* are integers, <var>m</var> ≤ 2<var>m</var>*.</p>
+    <p><span class="run">What to tell your boss.</span> Any two trucks I send back to back carry more than one full truckload between them, so on average my trucks are more than half full, and I never use more than twice as many trucks as the best possible plan.</p>
+  </div>
+</article>
+</section>
+
+<!-- ============ PART: RANDOMIZED ============ -->
+<section class="part" aria-labelledby="p-rand">
+<h2 id="p-rand">Randomized approximation</h2>
+
+<article class="q" id="q22">
+  <div class="q-head"><span class="q-num">22</span><h3 class="q-title">Max 3-SAT: the randomized 7/8 algorithm</h3><label class="got"><input type="checkbox" data-got="22"> Got it</label></div>
+  <div class="prompt"><p>In lecture, we explained a randomized algorithm to approximate Max 3-SAT. Explain the algorithm, how close its result is to the optimal solution, and why we know that the assignment it is searching for actually exists (so that the algorithm eventually terminates).</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">Setup.</span> <var>k</var> clauses, each with three literals on three different variables. Max 3-SAT asks for an assignment satisfying as many clauses as possible.</p>
+    <p><span class="run">One random assignment.</span> Set each variable to 1 or 0 independently, each with probability 1/2. A clause fails only if all three of its literals are false, which has probability (1/2)<sup>3</sup> = 1/8, so each clause is satisfied with probability 7/8. Let <var>Z</var><sub><var>j</var></sub> be 1 if clause <var>j</var> is satisfied and 0 otherwise, and <var>Z</var> = <var>Z</var><sub>1</sub> + ⋯ + <var>Z</var><sub><var>k</var></sub>. By linearity of expectation (no independence needed),</p>
+    <p class="display">E[<var>Z</var>] = E[<var>Z</var><sub>1</sub>] + ⋯ + E[<var>Z</var><sub><var>k</var></sub>] = 7<var>k</var>/8.</p>
+<pre class="algo">Max3SATApprox(clauses C1..Ck):
+    repeat:
+        assign each variable 1 or 0 independently, probability 1/2 each
+        count the satisfied clauses
+    until at least 7k/8 clauses are satisfied
+    return that assignment</pre>
+    <p><span class="run">How close to optimal.</span> If <var>s</var>* is the most clauses any assignment satisfies, then <var>s</var>* ≤ <var>k</var>. The output satisfies <var>s</var> ≥ 7<var>k</var>/8 ≥ (7/8)<var>s</var>* clauses, so</p>
+    <p class="display">(7/8) <var>s</var>* ≤ <var>s</var> ≤ <var>s</var>*.</p>
+    <p><span class="run">Why such an assignment exists.</span> A random variable can’t always be below its average. If every assignment satisfied fewer than 7<var>k</var>/8 clauses, the expected number satisfied would be less than 7<var>k</var>/8, contradicting E[<var>Z</var>] = 7<var>k</var>/8. So at least one assignment satisfies ≥ 7<var>k</var>/8 clauses, each random trial finds one with positive probability, and the loop eventually stops.</p>
+    <div class="note"><p>A neat consequence: every 3-SAT formula with at most 7 clauses is satisfiable. With <var>k</var> ≤ 7, 7<var>k</var>/8 &gt; <var>k</var> − 1, so “at least 7<var>k</var>/8 clauses” means all <var>k</var> of them.</p></div>
+  </div>
+</article>
+
+<article class="q" id="q23">
+  <div class="q-head"><span class="q-num">23</span><h3 class="q-title">Max 3-SAT: why the expected running time is polynomial</h3><label class="got"><input type="checkbox" data-got="23"> Got it</label></div>
+  <div class="prompt"><p>We stated the randomized Max 3-SAT algorithm runs in polynomial time. Briefly explain how we showed this: state what value we estimated, and what prior calculation we proved. (No details of the estimation or of the prior calculation are needed.)</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+    <p><span class="run">The value we estimated:</span> <var>p</var>, the probability that a single random assignment satisfies at least 7<var>k</var>/8 clauses. We showed <var>p</var> ≥ 1/(8<var>k</var>).</p>
+    <p><span class="run">The prior calculation it relied on:</span> the expected number of satisfied clauses under a random assignment is 7<var>k</var>/8 (linearity of expectation, Question 22).</p>
+    <p><span class="run">Putting it together.</span> Trials are independent and each succeeds with probability <var>p</var>, so the expected number of trials until the first success is 1/<var>p</var> ≤ 8<var>k</var>. Each trial (generate an assignment, count satisfied clauses) takes polynomial time, so the expected total running time is polynomial.</p>
+    <div class="note"><p>If you want the estimate anyway, it’s short: let <var>k</var>′ be the largest integer below 7<var>k</var>/8. Then 7<var>k</var>/8 = E[<var>Z</var>] ≤ <var>k</var>′(1 − <var>p</var>) + <var>kp</var> ≤ <var>k</var>′ + <var>kp</var>, so <var>kp</var> ≥ 7<var>k</var>/8 − <var>k</var>′ ≥ 1/8, because that difference is positive and a multiple of 1/8. Hence <var>p</var> ≥ 1/(8<var>k</var>).</p></div>
+  </div>
+</article>
+
+<article class="q" id="q24">
+  <div class="q-head"><span class="q-num">24</span><h3 class="q-title">Max 3-coloring: a randomized 2/3 algorithm</h3><label class="got"><input type="checkbox" data-got="24"> Got it</label></div>
+  <div class="prompt"><p>For an undirected graph <var>G</var> = (<var>V</var>, <var>E</var>), an edge (<var>u</var>, <var>v</var>) is satisfied if <var>u</var> and <var>v</var> get different colors. Create a randomized algorithm that 3-colors the vertices so that if <var>s</var>* is the maximum possible number of satisfied edges and <var>s</var> is the number your algorithm achieves (it may repeat until some condition is met), then (2/3)<var>s</var>* ≤ <var>s</var> ≤ <var>s</var>*. You don’t need to prove polynomial running time; describe the algorithm and explain why it satisfies the inequality.</p></div>
+  <button class="reveal" type="button" aria-expanded="false">Show answer</button>
+  <div class="answer">
+<pre class="algo">Max3ColorApprox(G = (V, E)):
+    repeat:
+        give each vertex one of the 3 colors independently,
+            each with probability 1/3
+        count the satisfied edges
+    until at least (2/3)|E| edges are satisfied
+    return that coloring</pre>
+    <p><span class="run">Each edge is satisfied with probability 2/3.</span> For an edge (<var>u</var>, <var>v</var>), whatever color <var>u</var> gets, <var>v</var> matches it with probability 1/3, so the edge is satisfied with probability 2/3.</p>
+    <p><span class="run">Expected number satisfied.</span> Let <var>Y</var><sub><var>e</var></sub> = 1 if edge <var>e</var> is satisfied and 0 otherwise. By linearity of expectation, E[<var>Y</var>] = Σ<sub><var>e</var></sub> E[<var>Y</var><sub><var>e</var></sub>] = (2/3)|<var>E</var>|.</p>
+    <p><span class="run">The coloring we wait for exists.</span> A random variable takes a value at least its expectation with positive probability, so some coloring satisfies at least (2/3)|<var>E</var>| edges. Each trial finds one with positive probability, so the loop eventually stops.</p>
+    <p><span class="run">The inequality.</span> No coloring can satisfy more edges than exist, so <var>s</var>* ≤ |<var>E</var>|. The output therefore satisfies</p>
+    <p class="display"><var>s</var> ≥ (2/3)|<var>E</var>| ≥ (2/3)<var>s</var>*,</p>
+    <p>and <var>s</var> ≤ <var>s</var>* because <var>s</var>* is the maximum over all 3-colorings, including ours.</p>
+  </div>
+</article>
+</section>
+
+<footer class="end">
+  <p>The constructions follow the standard versions from Kleinberg and Tardos, <em>Algorithm Design</em> (chapters 8, 11 and 13). Where your professor’s notation or details differ, write the version from lecture.</p>
+</footer>
+</main>
+</div>
+
+<script>
+(function(){
+  var KEY = 'cs603-exam3-got';
+  var MODE = 'cs603-exam3-selftest';
+  var got = {};
+  try { got = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { got = {}; }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-got]'));
+  var progress = document.getElementById('progress');
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(got)); } catch (e) {} }
+  function render(){
+    var n = 0;
+    boxes.forEach(function(b){
+      var q = b.getAttribute('data-got');
+      var on = !!got[q];
+      b.checked = on;
+      if (on) n++;
+      var link = document.querySelector('.toc a[href="#q' + q + '"]');
+      if (link) link.classList.toggle('done', on);
+    });
+    progress.textContent = n + ' of ' + boxes.length + ' marked “got it”';
+  }
+  boxes.forEach(function(b){
+    b.addEventListener('change', function(){
+      var q = b.getAttribute('data-got');
+      if (b.checked) got[q] = 1; else delete got[q];
+      save(); render();
+    });
+  });
+  render();
+
+  var btn = document.getElementById('selftest');
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  function setMode(on, remember){
+    document.body.classList.toggle('selftest', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    document.querySelectorAll('.q.open').forEach(function(q){ q.classList.remove('open'); });
+    reveals.forEach(function(r){ r.textContent = 'Show answer'; r.setAttribute('aria-expanded', 'false'); });
+    if (remember) { try { localStorage.setItem(MODE, on ? '1' : '0'); } catch (e) {} }
+  }
+  btn.addEventListener('click', function(){ setMode(!document.body.classList.contains('selftest'), true); });
+  reveals.forEach(function(r){
+    r.addEventListener('click', function(){
+      var q = r.closest('.q');
+      var open = q.classList.toggle('open');
+      r.textContent = open ? 'Hide answer' : 'Show answer';
+      r.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  var saved = false;
+  try { saved = localStorage.getItem(MODE) === '1'; } catch (e) {}
+  setMode(saved, false);
+})();
+</script>
+</body>
+</html>
